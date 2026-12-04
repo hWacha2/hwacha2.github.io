@@ -43,6 +43,28 @@
   }
 }
 
+/* ═══ Разделитель дат между днями ═══ */
+.tg-day-divider {
+  display: flex;
+  justify-content: center;
+  padding: 10px 0 6px;
+  flex-shrink: 0;
+}
+
+.tg-day-label {
+  display: inline-block;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(23, 33, 43, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+  color: #dfe7ef;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.2;
+  backdrop-filter: blur(6px);
+}
+
 /* ═══ Сообщение (bubble) ═══ */
 .tg-msg {
   display: flex;

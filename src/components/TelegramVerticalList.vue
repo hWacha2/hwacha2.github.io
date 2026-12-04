@@ -4,6 +4,7 @@ import TelegramPost from './telegram/TelegramPost.vue'
 import TelegramMediaModal from './telegram/TelegramMediaModal.vue'
 import {useTelegramFeed} from './telegram/useTelegramFeed'
 import {CHANNEL, CHANNEL_URL} from './telegram/constants'
+import {dayKey, formatDay} from './telegram/text'
 import './telegram/telegram.css'
 
 const t = inject('t')
@@ -20,6 +21,20 @@ const {
 const chatContainer = ref(null)
 const highlightedPostId = ref(null)
 let highlightTimer = null
+
+const locale = computed(() => currentLang.value === 'en' ? 'en-GB' : 'ru-RU')
+
+// ═══ Разделители между днями (как в Telegram) ═══
+function showDayDivider(post, idx) {
+  const key = dayKey(post.iso)
+  if (!key) return false
+  if (idx === 0) return true
+  return dayKey(posts.value[idx - 1]?.iso) !== key
+}
+
+function dayLabel(post) {
+  return formatDay(post.iso, locale.value)
+}
 
 // ═══ Плоский список всех медиа из всех постов (для перелистывания между постами) ═══
 const flatMedia = computed(() => {
@@ -164,17 +179,21 @@ onBeforeUnmount(() => {
 
     <!-- ═══ ЧАТ-ЛЕНТА (Telegram style) ═══ -->
     <div v-else class="tg-chat" ref="chatContainer">
-      <TelegramPost
-          v-for="(post, idx) in posts"
-          :key="post.id"
-          :post="post"
-          :channel-avatar="channelAvatar"
-          :channel="CHANNEL"
-          :highlighted="highlightedPostId === post.id"
-          :is-last="idx === posts.length - 1"
-          @open-media="openMedia"
-          @quote="scrollToQuoted"
-      />
+      <template v-for="(post, idx) in posts" :key="post.id">
+        <div v-if="showDayDivider(post, idx)" class="tg-day-divider">
+          <span class="tg-day-label">{{ dayLabel(post) }}</span>
+        </div>
+
+        <TelegramPost
+            :post="post"
+            :channel-avatar="channelAvatar"
+            :channel="CHANNEL"
+            :highlighted="highlightedPostId === post.id"
+            :is-last="idx === posts.length - 1"
+            @open-media="openMedia"
+            @quote="scrollToQuoted"
+        />
+      </template>
 
       <!-- CTA-сообщение -->
       <a

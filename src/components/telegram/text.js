@@ -63,6 +63,27 @@ export function formatTime(iso, locale = 'ru-RU') {
   }).format(date)
 }
 
+/** Ключ календарного дня для группировки постов. */
+export function dayKey(iso) {
+  if (!iso) return ''
+  const date = new Date(iso)
+  if (Number.isNaN(date.getTime())) return ''
+  return `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`
+}
+
+/** Дата без времени — для разделителей между днями. */
+export function formatDay(iso, locale = 'ru-RU') {
+  if (!iso) return ''
+  const date = new Date(iso)
+  if (Number.isNaN(date.getTime())) return ''
+
+  const options = {day: 'numeric', month: 'long'}
+  // Год показываем только для старых постов — как в Telegram.
+  if (date.getFullYear() !== new Date().getFullYear()) options.year = 'numeric'
+
+  return new Intl.DateTimeFormat(locale, options).format(date)
+}
+
 export function formatFullDate(iso, locale = 'ru-RU') {
   if (!iso) return ''
   const date = new Date(iso)
