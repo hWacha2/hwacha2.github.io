@@ -81,6 +81,7 @@ const handleClick = () => {
   border-radius: 12px;
   padding: 1rem;
   font-size: 1rem;
+
 }
 
 /* ═══ Стили скелетона ═══ */
@@ -133,6 +134,9 @@ const handleClick = () => {
   /* Плавное появление */
   opacity: 0;
   animation: fadeIn 0.4s ease forwards;
+
+  transition: transform .18s ease;
+
 }
 
 @keyframes fadeIn {
@@ -148,8 +152,6 @@ const handleClick = () => {
 @media (hover: hover) {
   .gallery-item:hover .gallery-img {
     transform: scale(1.03);
-    filter: brightness(1.02);
-    transition: transform 0.18s ease, filter 0.18s ease;
   }
 }
 
