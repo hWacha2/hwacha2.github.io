@@ -3,7 +3,7 @@
     <div ref="pageScroller" class="page-scroller">
       <UnderConstructionOverlay v-model="showOverlay"/>
 
-      <!-- Мобильная плашка: появляется, когда шапка ушла из виду -->
+      <!-- Мобильная плашка: появляется, когда шапка ушла из виду
       <div
           class="comm-mobile-bar"
           :class="[slotsBadgeClass, { 'is-visible': showMobileBar }]"
@@ -24,6 +24,7 @@
           </a>
         </nav>
       </div>
+      -->
 
       <div class="container commissions-page" id="main-content" tabindex="-1">
 
@@ -380,7 +381,7 @@ const handleMobileQueryChange = () => {
       && commHeader.value.getBoundingClientRect().bottom <= 0
   syncBarBodyClass()
 }
-
+/**
 const setupMobileBar = () => {
   if (!pageScroller.value || !commHeader.value || !('IntersectionObserver' in window)) return
 
@@ -397,6 +398,7 @@ const setupMobileBar = () => {
   headerObserver.observe(commHeader.value)
 }
 
+**/
 const fetchSlotsStatus = async ({showLoading = false} = {}) => {
   if (showLoading) {
     slotsLoading.value = true;
@@ -429,7 +431,7 @@ onMounted(() => {
     setTimeout(() => scrollToSection(null, id, {smooth: false, focus: false}), 60);
   }
 
-  setupMobileBar();
+  //setupMobileBar();
 
   // Восстанавливаем позицию до первого замера шапки, чтобы плашка
   // сразу появилась, если страницу обновили внизу
