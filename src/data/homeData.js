@@ -144,6 +144,18 @@ export const project = [
 
 export const mods = [
 
+      {
+        title: 'Melon',
+        img: '  https://staticdelivery.nexusmods.com/mods/4333/images/thumbnails/11730/11730-1795521440-1878213043.png',
+        link: 'https://www.nexusmods.com/eldenring/mods/11730',
+        game: 'Elden Ring',
+        category: 'Miscellaneous',
+        uploaded: '24 Nov 2026',
+        description: {
+            en: 'Replaces the Juvenile Scholars in the Raya Lucaria Grand Library with watermelons',
+            ru: 'Заменяет Юных студентов в Великой библиотеке Райи Лукарии на арбузы.'
+        }
+    },
     {
         title: 'Melon',
         img: 'https://staticdelivery.nexusmods.com/mods/4333/images/thumbnails/8655/8655-1767871601-1709009517.jpg',

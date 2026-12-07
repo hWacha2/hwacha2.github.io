@@ -125,10 +125,12 @@
             <div class="comm-grid-2">
               <div class="comm-card comm-card--do">
                 <h3 class="comm-card-title">
+                  <!--
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4fae4e" stroke-width="2">
                     <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
                     <polyline points="22 4 12 14.01 9 11.01"/>
                   </svg>
+                  -->
                   {{ t('commLoveDraw') }}
                 </h3>
                 <ul class="comm-list">
@@ -137,11 +139,13 @@
               </div>
               <div class="comm-card comm-card--dont">
                 <h3 class="comm-card-title">
+                  <!--
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#e03131" stroke-width="2">
                     <circle cx="12" cy="12" r="10"/>
                     <line x1="15" y1="9" x2="9" y2="15"/>
                     <line x1="9" y1="9" x2="15" y2="15"/>
                   </svg>
+                  -->
                   {{ t('commDontDraw') }}
                 </h3>
                 <ul class="comm-list">
@@ -1529,7 +1533,7 @@ const completedWorks = ref([
   }
 
   /* Линия и её глоу вдоль левого скруглённого края плашки.
-     Маска обрезает их слева, чтобы свечение не уезжало в середину. */
+     Маска обрезает их слева, чтобы свечение не уезжало в середину.
   .comm-mobile-bar::before,
   .comm-mobile-bar::after {
     content: '';
@@ -1540,6 +1544,8 @@ const completedWorks = ref([
     -webkit-mask-image: linear-gradient(90deg, #000 0, transparent 30px);
     mask-image: linear-gradient(90deg, #000 0, transparent 30px);
   }
+*/
+
 
   /* Сама линия: повторяет дугу торца */
   .comm-mobile-bar::before {
@@ -1554,6 +1560,7 @@ const completedWorks = ref([
     filter: blur(7px);
     opacity: 0.55;
   }
+
 
   @media (prefers-reduced-motion: no-preference) {
     .comm-mobile-bar.status-loading::after {
@@ -1580,12 +1587,12 @@ const completedWorks = ref([
     overflow-y: hidden;
     /* Отступы тут, а не в плашке: маска гасит именно их,
        поэтому докрученная до конца кнопка не уходит в тень */
-    padding: 0 20px 0 20px;
+    padding: 0 20px 0 8px;
     scrollbar-width: none;
     -ms-overflow-style: none;
     /* Мягко намекаем, что список можно листать в обе стороны */
-    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 18px, #000 calc(100% - 18px), transparent 100%);
-    mask-image: linear-gradient(90deg, transparent 0, #000 18px, #000 calc(100% - 18px), transparent 100%);
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 12px), transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 12px), transparent 100%);
   }
 
   .comm-bar-nav::-webkit-scrollbar {
