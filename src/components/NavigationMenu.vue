@@ -140,7 +140,7 @@ onUnmounted(() => {
   height: 44px;
   border-radius: 50%;
   border: 1px solid rgba(255, 255, 255, 0.15);
-  background: rgba(20, 20, 35, 0.50);
+   background: rgba(20, 25, 35, 0.90);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   cursor: pointer;
@@ -218,7 +218,7 @@ body.comm-bar-visible .nav-menu-container.is-mobile {
 
 @media (hover: hover) {
   .nav-menu-btn:hover {
-    background: rgba(40, 40, 65, 0.95);
+     background: rgba(30, 40, 45, 0.90);
     border-color: rgba(255, 255, 255, 0.3);
     transform: translateY(-1px);
   }
@@ -257,16 +257,18 @@ body.comm-bar-visible .nav-menu-container.is-mobile {
 .nav-menu-panel {
   margin-top: 12px;
   width: 200px;
-  background: rgba(15, 23, 36, 0.85);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 16px;
+
   padding: 8px;
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
   display: flex;
   flex-direction: column;
   overflow: hidden;
+
+   background: rgba(20, 25, 35, 0.90);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 18px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
 }
 
 .nav-menu-item {
@@ -284,9 +286,8 @@ body.comm-bar-visible .nav-menu-container.is-mobile {
 
 @media (hover: hover) {
   .nav-menu-item:hover {
-    background: rgba(34, 158, 217, 0.15);
-    /* Легкий синий оттенок при наведении */
-    color: #2AABEE;
+     background: rgba(255, 255, 255, 0.07);
+    color: #ffffff;
     transform: translateX(4px);
   }
 }
@@ -311,8 +312,8 @@ body.comm-bar-visible .nav-menu-container.is-mobile {
 
 @media (hover: hover) {
   .nav-menu-lang:hover {
-    background: rgba(34, 158, 217, 0.15);
-    color: #2AABEE;
+     background: rgba(255, 255, 255, 0.07);
+    color: #ffffff;
     transform: translateX(4px);
   }
 }
