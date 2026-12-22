@@ -189,7 +189,7 @@
                       :href="TELEGRAM_CHANNEL_URL"
                       target="_blank"
                       rel="noopener"
-                      class="social-btn btn-telegram comm-cta-btn comm-howto-alt"
+                      class=" btn-telegram comm-cta-btn comm-howto-alt"
                   >
                     {{ t('commErrorNews') }}
                   </a>
@@ -209,7 +209,7 @@
                       :href="contactLink"
                       target="_blank"
                       rel="noopener"
-                      class="social-btn btn-telegram comm-cta-btn comm-howto-alt"
+                      class="social-btn comm-cta-btn comm-howto-alt"
                   >
                     {{ t('formOrTelegram') }}
                   </a>
@@ -1119,7 +1119,7 @@ const completedWorks = ref([
 }
 
 .comm-work-card {
-  background: #182533;
+  background: rgba(35, 40, 50, 0.6);
   border-radius: 12px;
   overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.04);
@@ -1172,7 +1172,7 @@ const completedWorks = ref([
 
 /* ═══ КАК ЗАКАЗАТЬ ═══ */
 .comm-how-to {
-  background: linear-gradient(200deg, rgba(32, 42, 58, .80), rgba(32, 42, 58, .4));
+  background: linear-gradient(200deg, rgba(40, 45, 60, .60), rgba(35, 40, 50, 0.5));
   border-radius: 16px;
   padding: 28px;
   /*border: 1px solid rgba(34, 158, 217, 0.15);*/
@@ -1250,14 +1250,18 @@ const completedWorks = ref([
   font-size: 17px;
   font-weight: 700;
   box-shadow: 0 5px 10px rgba(42, 171, 238, 0.28);
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  transition: all 0.2s ease;
 }
 
 @media (hover: hover) {
   .comm-order-btn:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 14px 34px rgba(42, 171, 238, 0.4);
+    filter: brightness(0.80);
   }
+}
+.comm-order-btn:active
+{
+  filter: brightness(0.80);
+transform: scale(0.98);
 }
 
 .comm-howto-alt {

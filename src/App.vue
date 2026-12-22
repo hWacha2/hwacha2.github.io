@@ -278,9 +278,18 @@ footer {
   font-weight: 600;
   font-size: 1rem;
   min-width: 130px;
-  transition: transform .16s ease, box-shadow .16s ease;
+  transition: filter .2s ease;
   cursor: pointer;
   user-select: none;
+}
+@media (hover: hover) {
+  .social-btn:hover {
+     filter: brightness(0.80);
+  }
+}
+.social-btn:active {
+  filter: brightness(0.80);
+transform: scale(0.98);
 }
 
 
