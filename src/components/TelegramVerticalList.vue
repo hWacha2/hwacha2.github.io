@@ -218,17 +218,21 @@ onBeforeUnmount(() => {
     </div>
 
     <!-- ═══ МОДАЛКА (Telegram-style) ═══ -->
-    <Transition name="tg-modal-fade">
-      <TelegramMediaModal
-          v-if="modalOpen"
-          :items="flatMedia"
-          :index="modalIndex"
-          :channel-avatar="channelAvatar"
-          :channel="CHANNEL"
-          @close="closeModal"
-          @update:index="modalIndex = $event"
-          @quote="scrollToQuoted"
-      />
-    </Transition>
+    <!-- Teleport в body: .contglass с backdrop-filter создаёт containing block
+         для position: fixed и обрезает модалку внутри карточки -->
+    <Teleport to="body">
+      <Transition name="tg-modal-fade">
+        <TelegramMediaModal
+            v-if="modalOpen"
+            :items="flatMedia"
+            :index="modalIndex"
+            :channel-avatar="channelAvatar"
+            :channel="CHANNEL"
+            @close="closeModal"
+            @update:index="modalIndex = $event"
+            @quote="scrollToQuoted"
+        />
+      </Transition>
+    </Teleport>
   </div>
 </template>

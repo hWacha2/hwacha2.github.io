@@ -1442,17 +1442,10 @@ transform: scale(0.98);
   color: rgba(255, 255, 255, .85);
   background: rgba(255, 255, 255, .05);
   border: 1px solid rgba(255, 255, 255, .12);
-  transition: transform .16s ease, background .16s ease, border-color .16s ease, color .16s ease;
+  transition: all .2s ease;
 }
 
-@media (hover: hover) {
-  .btn-nav:hover {
-    background: rgba(34, 158, 217, .16);
-    border-color: rgba(34, 158, 217, .45);
-    color: #fff;
-    transform: translateY(-1px);
-  }
-}
+
 
 /* На ПК — в столбик на всю ширину сайдбара */
 @media (min-width: 992px) {
