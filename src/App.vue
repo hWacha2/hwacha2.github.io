@@ -176,6 +176,8 @@ body {
   border-radius: 18px;
   border: 1px solid rgba(255, 255, 255, 0.2);
   overflow: hidden;
+    box-shadow: 0 10px 40px rgba(10, 15, 25, 0.5);
+
 }
 
 
