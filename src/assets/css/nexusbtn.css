@@ -6,28 +6,20 @@
     overflow: hidden;
     isolation: isolate;
     z-index: 1;
-    border: 2px solid rgba(230,131,43,0.2);
 }
 
-/* Оранжевый акцент слева */
-.btn-nexus::before {
+/* Оранжевый акцент справа (более мягкий) */
+.btn-nexus::before
+{
     content: "";
     position: absolute;
     top: 0;
     bottom: 0;
-    left: 0;
-    width: 15%;
-    background: linear-gradient(180deg,
-        rgba(230,131,43,0.95) 0%,
-        rgba(230,131,43,0.6) 40%,
-        rgba(230,131,43,0.2) 70%,
-        rgba(230,131,43,0.0) 100%);
-    filter: blur(15px);
-    transform: translateX(-10%);
-    mix-blend-mode: screen;
+    right: 0;
+    width: 100%;
+    border: 2px solid rgba(230,131,43,0.2);
+    border-radius: 9999px;
     z-index: -1;
-    transition: all 0.3s ease;
-    border-radius: inherit;
     pointer-events: none;
 }
 
@@ -38,45 +30,20 @@
     top: 0;
     bottom: 0;
     right: 0;
-    width: 15%;
-    background: linear-gradient(180deg,
-        rgba(230,131,43,0.8) 0%,
-        rgba(230,131,43,0.5) 40%,
-        rgba(230,131,43,0.15) 70%,
+    width: 120%;
+    background: linear-gradient(330deg,
+        rgba(230,131,43,0.3) 0%,
+        rgba(230,131,43,0.2) 40%,
+        rgba(230,131,43,0.1) 70%,
         rgba(230,131,43,0.0) 100%);
-    filter: blur(15px);
+    filter: blur(2px);
     transform: translateX(10%);
     mix-blend-mode: screen;
     z-index: -1;
     transition: all 0.3s ease;
-    border-radius: inherit;
     pointer-events: none;
 }
 
-/* Эффект свечения при наведении */
-@media (hover: hover) {
-  .btn-nexus:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 18px 40px rgba(230,131,43,0.25);
-    border-color: rgba(230,131,43,0.4);
-  }
-}
-
-@media (hover: hover) {
-  .btn-nexus:hover::before {
-    transform: translateX(5%);
-    filter: blur(16px);
-    width: 20%;
-  }
-}
-
-@media (hover: hover) {
-  .btn-nexus:hover::after {
-    transform: translateX(-5%);
-    filter: blur(16px);
-    width: 20%;
-  }
-}
 
 /* Контент поверх акцентов */
 .btn-nexus > svg,
@@ -96,18 +63,4 @@
     filter: brightness(1.1) drop-shadow(0 0 4px rgba(230,131,43,0.5));
 }
 
-/* Анимация для иконки */
-@media (hover: hover) {
-  .btn-nexus:hover svg {
-    animation: nexusPulse 1.5s ease infinite;
-  }
-}
 
-@keyframes nexusPulse {
-    0%, 100% {
-        filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
-    }
-    50% {
-        filter: drop-shadow(0 4px 8px rgba(230,131,43,0.5));
-    }
-}

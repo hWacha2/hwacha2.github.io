@@ -125,6 +125,8 @@ onUnmounted(() => {
      поэтому обложка прилегает к её краям без собственного радиуса */
 }
 
+
+
 .hero-cover-skeleton {
   position: absolute;
   inset: 0;
@@ -164,7 +166,11 @@ onUnmounted(() => {
   z-index: -50;
   opacity: 0;
   transition: opacity .6s ease;
+   filter:  brightness(0.80) saturate(1.2);
+
 }
+
+
 
 .hero-cover-bg.is-loaded {
   opacity: 1;

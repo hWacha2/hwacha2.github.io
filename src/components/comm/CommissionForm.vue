@@ -202,7 +202,6 @@ function clearDraftAndReset() {
 
 <template>
   <div class="comm-form">
-      <p class="comm-form-subtitle">{{ t('formSubtitle') }}</p>
 
       <div v-if="restored" class="comm-draft-note">
         <span>{{ t('formDraftRestored') }}</span>
@@ -374,7 +373,6 @@ function clearDraftAndReset() {
         <span class="comm-hint">{{ t('formCreditHint') }}</span>
       </label>
 
-      <p class="comm-hint">{{ t('formBriefNote') }}</p>
       <p class="comm-consent">
         {{ t('formBriefConsent') }}
         <a :href="privacyLink" target="_blank" rel="noopener">{{ t('formConsentPrivacy') }}</a>.

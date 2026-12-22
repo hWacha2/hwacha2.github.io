@@ -183,7 +183,8 @@ body {
   content: "";
   position: absolute;
   inset: 0;
-  background: rgba(20, 25, 35, 0.90);
+
+  background: rgba(20, 25, 35, 0.95);
   z-index: -200;
 }
 
@@ -193,7 +194,7 @@ body {
   inset: 0;
   z-index: -201;
   pointer-events: none;
-  background: linear-gradient(210deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.05));
+  background: linear-gradient(210deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.05));
 }
 
 /* ═══ Стеклянные контейнеры ═══ */

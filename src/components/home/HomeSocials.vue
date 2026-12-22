@@ -80,7 +80,7 @@ const isMobile = inject('isMobile')
   font-weight: 600;
   font-size: 1rem;
   min-width: 130px;
-  transition: transform .16s ease, box-shadow .16s ease;
+  transition: filter .2s ease;
   cursor: pointer;
   user-select: none;
 }
@@ -99,11 +99,14 @@ const isMobile = inject('isMobile')
 
 @media (hover: hover) {
   .social-btn:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 14px 30px rgba(2, 6, 23, 0.55);
-    opacity: 0.98;
+     filter: brightness(0.80);
   }
 }
+.social-btn:active {
+  filter: brightness(0.80);
+transform: scale(0.98);
+}
+
 
 .btn-telegram {
   background: linear-gradient(90deg, #2AABEE, #1E8ED8);
@@ -126,9 +129,8 @@ const isMobile = inject('isMobile')
 }
 
 @media (max-width: 576px) {
-  .btn-tiktok::before, .btn-tiktok::after,
-  .btn-nexus::before, .btn-nexus::after {
-    filter: blur(30px);
+  .btn-tiktok::before, .btn-tiktok::after{
+    filter: blur(15px);
   }
 
   h2.h4 {
@@ -187,15 +189,5 @@ const isMobile = inject('isMobile')
   }
 }
 
-@media (hover: none) and (pointer: coarse) {
-  .btn-vk-depth:active,
-  .btn-telegram:active,
-  .btn-tiktok:active,
-  .btn-twitter:active,
-  .btn-reddit:active,
-  .btn-steam:active,
-  .btn-nexus:active {
-    transform: scale(0.98);
-  }
-}
+
 </style>

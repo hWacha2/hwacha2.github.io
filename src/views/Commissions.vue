@@ -1154,7 +1154,7 @@ const completedWorks = ref([
 }
 
 .comm-card {
-  background: rgba(32, 42, 58, 0.6);
+  background: rgba(35, 40, 50, 0.6);
   border-radius: 12px;
   padding: 20px;
   border: 1px solid rgba(255, 255, 255, 0.05);
