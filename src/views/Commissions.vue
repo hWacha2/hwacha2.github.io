@@ -26,7 +26,7 @@
       </div>
       -->
 
-      <div class="container commissions-page" id="main-content" tabindex="-1">
+      <div class="container commissions-page " id="main-content" tabindex="-1">
 
         <!-- ═══ ШАПКА ═══ -->
         <header ref="commHeader" class="comm-header contglass">
@@ -628,7 +628,7 @@ const completedWorks = ref([
 /* ═══ ОСНОВНОЙ КОНТЕЙНЕР ═══ */
 .commissions-page {
   margin: 0 auto;
-  padding: 20px 12px 20px;
+  padding: 20px 24px 20px;
   color: #fff;
   font-family: inherit;
 }

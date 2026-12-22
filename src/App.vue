@@ -23,7 +23,9 @@ const currentImage = ref('');
 const isModalOpen = ref(false)
 const closeGalleryModal = () => {
   isModalOpen.value = false
-  setTimeout(() => { if (!isModalOpen.value) currentImage.value = '' }, 300)
+  setTimeout(() => {
+    if (!isModalOpen.value) currentImage.value = ''
+  }, 300)
 }
 const openGalleryModal = async (imgSrc) => {
   currentImage.value = imgSrc
@@ -70,10 +72,10 @@ provide('openGalleryModal', openGalleryModal)
       </transition>
     </RouterView>
 
-     <GalleryModal
-      :is-open="isModalOpen"
-      :current-image="currentImage"
-      @close="closeGalleryModal"
+    <GalleryModal
+        :is-open="isModalOpen"
+        :current-image="currentImage"
+        @close="closeGalleryModal"
     />
 
 
@@ -176,8 +178,9 @@ body {
   border-radius: 18px;
   border: 1px solid rgba(255, 255, 255, 0.2);
   overflow: hidden;
-    box-shadow: 0 10px 40px rgba(10, 15, 25, 0.5);
-
+  box-shadow: 0 10px 40px rgba(10, 15, 25, 0.5);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
 }
 
 
@@ -284,16 +287,17 @@ footer {
   cursor: pointer;
   user-select: none;
 }
+
 @media (hover: hover) {
   .social-btn:hover {
-     filter: brightness(0.80);
+    filter: brightness(0.80);
   }
 }
+
 .social-btn:active {
   filter: brightness(0.80);
-transform: scale(0.98);
+  transform: scale(0.98);
 }
-
 
 
 </style>
