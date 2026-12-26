@@ -21,9 +21,18 @@
             :src="currentImage"
             :alt="t('artAlt')"
             class="gallery-modal-img"
+            :class="{ 'is-loading': imageLoading }"
             :style="mediaStyle"
             @load="onImageLoad"
+            @error="onImageError"
           />
+          <!-- Индикатор загрузки: виден сразу после клика по стрелке -->
+          <span
+            v-if="currentImage && imageLoading"
+            class="gallery-modal-spinner"
+            role="status"
+            :aria-label="t('galleryLoading')"
+          ></span>
           <video
             v-else-if="currentVideo"
             ref="videoEl"
@@ -118,11 +127,32 @@ watch(() => props.currentVideo, (video) => {
     : null
 }, { immediate: true })
 
-watch(() => props.currentImage, (src) => {
+// Показываем спиннер, только если кадр грузится дольше короткой задержки.
+// Иначе на быстром кэше он мелькал бы на долю секунды и раздражал.
+const imageLoading = ref(false)
+let spinnerTimer = null
+const SPINNER_DELAY = 180
+
+function clearSpinnerTimer() {
+  if (spinnerTimer) {
+    clearTimeout(spinnerTimer)
+    spinnerTimer = null
+  }
+}
+
+watch(() => props.currentImage, (src, oldSrc) => {
+  clearSpinnerTimer()
+  imageLoading.value = false
   if (!src) return
   const cached = imageSizeCache.get(src)
   if (cached) intrinsic.value = cached
   // если размера ещё нет — оставляем предыдущий, чтобы модалка не схлопывалась
+  if (src !== oldSrc) {
+    spinnerTimer = setTimeout(() => {
+      spinnerTimer = null
+      if (props.currentImage === src) imageLoading.value = true
+    }, SPINNER_DELAY)
+  }
 }, { immediate: true })
 
 // Заранее узнаём размеры соседних картинок, чтобы при листании
@@ -169,6 +199,13 @@ function onImageLoad(event) {
   const size = { width: img.naturalWidth, height: img.naturalHeight }
   imageSizeCache.set(src, size)
   intrinsic.value = size
+  clearSpinnerTimer()
+  imageLoading.value = false
+}
+
+function onImageError() {
+  clearSpinnerTimer()
+  imageLoading.value = false
 }
 
 function onVideoMetadata(event) {
@@ -260,6 +297,7 @@ onMounted(() => {
   window.addEventListener('resize', updateViewport)
 })
 onUnmounted(() => {
+  clearSpinnerTimer()
   document.removeEventListener('keydown', handleKeydown)
   modalRoot.value?.removeEventListener('hidden.bs.modal', handleHidden)
   window.removeEventListener('resize', updateViewport)
@@ -332,7 +370,41 @@ onUnmounted(() => {
   border-radius: 8px;
   display: block;
   transition: width 0.22s cubic-bezier(0.22, 0.61, 0.36, 1),
-  height 0.22s cubic-bezier(0.22, 0.61, 0.36, 1);
+  height 0.22s cubic-bezier(0.22, 0.61, 0.36, 1),
+  opacity 0.15s ease;
+}
+
+/* Старый кадр приглушаем, пока грузится новый */
+.gallery-modal-img.is-loading {
+  opacity: 0.4;
+}
+
+.gallery-modal-spinner {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 1;
+  width: 30px;
+  height: 30px;
+  margin: -15px 0 0 -15px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  border-top-color: #e9eef8;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.4));
+  pointer-events: none;
+  animation: gallerySpin 0.7s linear infinite;
+}
+
+@keyframes gallerySpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gallery-modal-spinner {
+    animation-duration: 1.8s;
+  }
 }
 
 .gallery-modal-video {
@@ -358,7 +430,11 @@ onUnmounted(() => {
   -webkit-backdrop-filter: blur(10px) saturate(130%);
   backdrop-filter: blur(10px) saturate(130%);
   cursor: pointer;
-  transition: background-color 0.16s ease, border-color 0.16s ease;
+  transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+}
+
+.gallery-modal-nav:active {
+  transform: scale(0.94);
 }
 
 .gallery-modal-prev {
@@ -367,6 +443,25 @@ onUnmounted(() => {
 
 .gallery-modal-next {
   right: 10px;
+}
+
+/* Увеличиваем зону клика: незаметная область на всю высоту модалки
+   и от края контейнера до самой стрелки */
+.gallery-modal-nav::after {
+  content: '';
+  position: absolute;
+  top: -100vh;
+  bottom: -100vh;
+}
+
+.gallery-modal-prev::after {
+  left: -10px;
+  right: -24px;
+}
+
+.gallery-modal-next::after {
+  left: -24px;
+  right: -10px;
 }
 
 @media (hover: hover) {
@@ -389,6 +484,16 @@ onUnmounted(() => {
 
   .gallery-modal-next {
     right: 8px;
+  }
+
+  .gallery-modal-prev::after {
+    left: -8px;
+    right: -24px;
+  }
+
+  .gallery-modal-next::after {
+    left: -24px;
+    right: -8px;
   }
 }
 
