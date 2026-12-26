@@ -14,6 +14,7 @@ const MEDIA_DIRS = {
 const THUMB_DIRS = {
   arts: join(MEDIA_DIRS.arts, 'thumbs'),
   memes: join(MEDIA_DIRS.memes, 'thumbs'),
+  videos: join(MEDIA_DIRS.videos, 'thumbs'),
 }
 
 function readAt(fd, length, position) {
@@ -216,10 +217,15 @@ function archiveManifest() {
         const thumb = THUMB_DIRS[dirName] && existsSync(join(THUMB_DIRS[dirName], thumbName))
           ? thumbName
           : ''
+        const previewName = file.replace(/\.[^.]+$/, '.webm')
+        const preview = dirName === 'videos' && THUMB_DIRS.videos && existsSync(join(THUMB_DIRS.videos, previewName))
+          ? previewName
+          : ''
         return {
           ...meta,
           ...(readDimensions ? readDimensions(join(MEDIA_DIRS[dirName], file)) || {} : {}),
           ...(thumb ? {thumb} : {}),
+          ...(preview ? {preview} : {}),
         }
       })
 

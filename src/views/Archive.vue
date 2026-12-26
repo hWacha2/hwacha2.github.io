@@ -465,6 +465,8 @@ function itemDescription(item) {
                 <ArchiveVideoTile
                     v-else-if="item.type === 'video'"
                     :src="item.src"
+                    :thumb="item.thumb"
+                    :preview="item.preview"
                     :width="item.width"
                     :height="item.height"
                     :label="`${t('archivePlayVideo')} ${item.date ? formatDate(item.date) : ''}`.trim()"

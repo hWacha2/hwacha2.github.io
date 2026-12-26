@@ -1,8 +1,10 @@
 <script setup>
-import {onBeforeUnmount, onMounted, ref} from 'vue'
+import {computed, onBeforeUnmount, onMounted, ref, watch} from 'vue'
 
 const props = defineProps({
   src: {type: String, required: true},
+  thumb: {type: String, default: ''},
+  preview: {type: String, default: ''},
   width: {type: Number, default: 0},
   height: {type: Number, default: 0},
   label: {type: String, required: true},
@@ -10,31 +12,142 @@ const props = defineProps({
 
 const emit = defineEmits(['open'])
 
+// WebM-превью только для устройств с мышью/ховером.
+// На телефонах и планшетах остаётся лёгкий статичный WebP-кадр.
+const hoverQuery = typeof window !== 'undefined' && window.matchMedia
+  ? window.matchMedia('(hover: hover) and (pointer: fine)')
+  : null
+const canHover = ref(hoverQuery ? hoverQuery.matches : false)
+hoverQuery?.addEventListener?.('change', (event) => {
+  canHover.value = event.matches
+})
+
+// Один запрос на WebM-превью за сессию: fetch -> blob -> object URL.
+// Видео играет из памяти, поэтому цикл, перемотка и прокрутка туда-обратно
+// не вызывают повторных сетевых запросов (даже если сервер отдаёт no-cache).
+const previewBlobs = new Map()
+
+function loadPreviewBlob(url) {
+  let pending = previewBlobs.get(url)
+  if (!pending) {
+    pending = fetch(url, {cache: 'force-cache'})
+      .then((response) => {
+        if (!response.ok) throw new Error(`HTTP ${response.status}`)
+        return response.blob()
+      })
+      .then((blob) => URL.createObjectURL(blob))
+      .catch((error) => {
+        previewBlobs.delete(url)
+        throw error
+      })
+    previewBlobs.set(url, pending)
+  }
+  return pending
+}
+
 const root = ref(null)
 const videoEl = ref(null)
+const previewVideoEl = ref(null)
 const near = ref(false)
-let observer = null
+const visible = ref(false)
+const hovered = ref(false)
+const previewSrc = ref('')
+const previewFailed = ref(false)
+const thumbFailed = ref(false)
+let nearObserver = null
+let visibleObserver = null
+let loadToken = 0
 
-// Превью грузится только когда плитка подходит к экрану
+// Превью (WebP/WebM) и оригинал грузятся только когда плитка подходит к экрану
 onMounted(() => {
   if (typeof IntersectionObserver === 'undefined') {
     near.value = true
+    visible.value = true
     return
   }
 
-  observer = new IntersectionObserver((entries) => {
+  nearObserver = new IntersectionObserver((entries) => {
     if (!entries.some((entry) => entry.isIntersecting)) return
     near.value = true
-    observer?.disconnect()
-    observer = null
+    nearObserver?.disconnect()
+    nearObserver = null
   }, {rootMargin: '400px 0px'})
 
-  observer.observe(root.value)
+  nearObserver.observe(root.value)
+
+  // Если плитку унесли прокруткой из-под курсора — ставим превью на паузу
+  visibleObserver = new IntersectionObserver((entries) => {
+    visible.value = entries.some((entry) => entry.isIntersecting)
+  })
+  visibleObserver.observe(root.value)
 })
 
-onBeforeUnmount(() => observer?.disconnect())
+onBeforeUnmount(() => {
+  nearObserver?.disconnect()
+  visibleObserver?.disconnect()
+  visibleObserver = null
+})
 
-// После загрузки метаданных переходим на кадр чуть дальше начала,
+watch(() => [props.src, props.thumb, props.preview], () => {
+  previewFailed.value = false
+  thumbFailed.value = false
+})
+
+const useWebm = computed(() => (
+  canHover.value && Boolean(props.preview) && !previewFailed.value
+))
+const showThumb = computed(() => Boolean(props.thumb) && !thumbFailed.value)
+const previewVisible = computed(() => (
+  useWebm.value && Boolean(previewSrc.value) && (
+    (hovered.value && visible.value) || !showThumb.value
+  )
+))
+
+// Подгружаем WebM в память только при приближении плитки к экрану и только на ПК
+watch(() => [near.value, useWebm.value, props.preview], ([isNear, webm, preview]) => {
+  const token = ++loadToken
+  if (!isNear || !webm || !preview) {
+    previewSrc.value = ''
+    return
+  }
+
+  previewSrc.value = ''
+  loadPreviewBlob(preview)
+    .then((url) => {
+      if (token !== loadToken) return
+      previewSrc.value = url
+    })
+    .catch(() => {
+      if (token !== loadToken) return
+      previewFailed.value = true
+    })
+}, {immediate: true})
+
+function syncPlayback() {
+  const video = previewVideoEl.value
+  if (!video) return
+  if (previewVisible.value) {
+    video.play()?.catch(() => {})
+  } else {
+    video.pause()
+    if (!hovered.value) {
+      try {
+        video.currentTime = 0
+      } catch {
+        // видео могло ещё не загрузить метаданные
+      }
+    }
+  }
+}
+
+watch(
+  () => [hovered.value, visible.value, previewSrc.value, useWebm.value, showThumb.value],
+  syncPlayback,
+  {flush: 'post'},
+)
+
+// Фолбэк на оригинал (если превью не сгенерировано/не загрузилось):
+// после метаданных переходим на кадр чуть дальше начала,
 // чтобы на превью не было пустого/чёрного первого кадра
 function showPreviewFrame() {
   const video = videoEl.value
@@ -59,12 +172,46 @@ function aspectStyle() {
       ref="root"
       type="button"
       class="archive-video-frame"
+      :class="{ 'is-previewing': previewVisible }"
       :style="aspectStyle()"
       :aria-label="label"
       @click="emit('open')"
+      @pointerenter="hovered = true"
+      @pointerleave="hovered = false"
+      @focus="hovered = true"
+      @blur="hovered = false"
   >
+    <img
+        v-if="near && showThumb"
+        :key="thumb"
+        class="archive-video"
+        :src="thumb"
+        alt=""
+        loading="lazy"
+        decoding="async"
+        @error="thumbFailed = true"
+    />
+
+    <!-- WebM лежит поверх WebP-кадра и проявляется только при ховере -->
     <video
-        v-if="near"
+        v-if="near && useWebm && previewSrc"
+        :key="previewSrc"
+        ref="previewVideoEl"
+        class="archive-video archive-video-preview"
+        :src="previewSrc"
+        :poster="thumb || undefined"
+        loop
+        muted
+        playsinline
+        preload="auto"
+        tabindex="-1"
+        aria-hidden="true"
+        @loadeddata="syncPlayback"
+        @error="previewFailed = true"
+    ></video>
+
+    <video
+        v-if="near && !useWebm && !showThumb"
         ref="videoEl"
         class="archive-video"
         :src="src"
@@ -108,6 +255,17 @@ function aspectStyle() {
   transition: transform 0.18s ease;
 }
 
+.archive-video-preview {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.archive-video-frame.is-previewing .archive-video-preview {
+  opacity: 1;
+}
+
 /* Сдержанная стеклянная кнопка: без неона и градиентных обводок */
 .archive-play {
   position: absolute;
@@ -133,6 +291,10 @@ function aspectStyle() {
   margin-left: 2px;
 }
 
+.archive-video-frame:active .archive-play {
+  transform: translate(-50%, -50%) scale(0.96);
+}
+
 @media (max-width: 576px) {
   .archive-play {
     width: 44px;
@@ -154,6 +316,10 @@ function aspectStyle() {
     background: rgba(15, 20, 30, 0.58);
     border-color: rgba(255, 255, 255, 0.36);
     transform: translate(-50%, -50%) scale(1.04);
+  }
+
+  .archive-video-frame:hover:active .archive-play {
+    transform: translate(-50%, -50%) scale(0.96);
   }
 }
 </style>

@@ -179,9 +179,13 @@ function imageItems(dir) {
   return groupFramePairs(items)
 }
 
-const videoItems = (media.videos || []).map(({file, width, height, date, types, tags}) => ({
+const videoItems = (media.videos || []).map(({file, thumb, preview, width, height, date, types, tags}) => ({
   type: 'video',
   src: `/videos/${encodeFileName(file)}`,
+  // Лёгкие превью для ленты: статичный WebP-кадр и короткое WebM-видео.
+  // В модалке по-прежнему играет оригинал из /videos.
+  thumb: thumb ? `/videos/thumbs/${encodeFileName(thumb)}` : '',
+  preview: preview ? `/videos/thumbs/${encodeFileName(preview)}` : '',
   date: date || '',
   file,
   width,
