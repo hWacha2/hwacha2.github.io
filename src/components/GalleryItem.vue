@@ -1,5 +1,5 @@
 <script setup>
-import { inject, defineProps, ref, onMounted } from 'vue'
+import { inject, defineProps } from 'vue'
 
 const openModal = inject('openGalleryModal')
 const t = inject('t')
@@ -8,27 +8,6 @@ const props = defineProps({
   thumb: { type: String, required: true },   // путь к превью WebP
   full: { type: String, required: true },    // путь к полной версии
   alt: { type: String, default: '' }         // описание для скринридеров
-})
-
-const isLoading = ref(true)
-const aspectRatio = ref('4/3')
-
-onMounted(() => {
-  // Загружаем метадаты из превью (оно лёгкое, загрузится быстро)
-  const tempImg = new Image()
-
-  tempImg.onload = () => {
-    if (tempImg.naturalWidth && tempImg.naturalHeight) {
-      aspectRatio.value = `${tempImg.naturalWidth} / ${tempImg.naturalHeight}`
-    }
-    isLoading.value = false
-  }
-
-  tempImg.onerror = () => {
-    isLoading.value = false
-  }
-
-  tempImg.src = props.thumb
 })
 
 const handleClick = () => {
@@ -50,18 +29,11 @@ const handleClick = () => {
       tabindex="0"
       :aria-label="t('openImage')"
     >
-      <!-- ═══ СКЕЛЕТОН С АВТО-ПРОПОРЦИЯМИ ═══ -->
-      <div v-if="isLoading" class="skeleton-wrapper" :style="{ aspectRatio: aspectRatio }">
-        <div class="skeleton-shimmer"></div>
-      </div>
-
       <!-- ═══ ПРЕВЬЮ (WebP) ═══ -->
       <img
-        v-else
         :src="thumb"
         :alt="alt || t('artAlt')"
         class="gallery-img"
-        :style="{ aspectRatio: aspectRatio }"
         loading="lazy"
         decoding="async"
       />
@@ -71,8 +43,7 @@ const handleClick = () => {
 
 <style scoped>
 .masonry-item {
-  break-inside: avoid;
-  margin-bottom: 1rem;
+  min-width: 0;
 }
 
 .card-glass {
@@ -81,52 +52,12 @@ const handleClick = () => {
   border-radius: 12px;
   padding: 1rem;
   font-size: 1rem;
-
-}
-
-/* ═══ Стили скелетона ═══ */
-.skeleton-wrapper {
-  width: 100%;
-  border-radius: 8px;
-  overflow: hidden;
-  background: rgba(255, 255, 255, 0.05);
-}
-
-.skeleton-shimmer {
-  width: 100%;
-  height: 100%;
-  position: relative;
-  overflow: hidden;
-  background: rgba(255, 255, 255, 0.08);
-}
-
-.skeleton-shimmer::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  transform: translateX(-100%);
-  background: linear-gradient(
-    90deg,
-    transparent,
-    rgba(255, 255, 255, 0.15),
-    transparent
-  );
-  animation: shimmer 1.8s infinite;
-}
-
-@keyframes shimmer {
-  100% {
-    transform: translateX(100%);
-  }
 }
 
 /* ═══ Стили картинки ═══ */
 .gallery-img {
   width: 100%;
-  height: auto;
+  height: 100%;
   display: block;
   border-radius: 8px;
   object-fit: cover;
@@ -136,7 +67,6 @@ const handleClick = () => {
   animation: fadeIn 0.4s ease forwards;
 
   transition: transform .18s ease;
-
 }
 
 @keyframes fadeIn {
@@ -146,6 +76,7 @@ const handleClick = () => {
 }
 
 .gallery-item {
+  height: 100%;
   cursor: zoom-in;
 }
 

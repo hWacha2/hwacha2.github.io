@@ -1,13 +1,100 @@
 <script setup>
-import {inject} from 'vue'
+import {computed, inject, onBeforeUnmount, onMounted, ref} from 'vue'
 import GalleryItem from '../GalleryItem.vue'
 
-defineProps({
+const props = defineProps({
   arts: {type: Array, required: true}
 })
 
 const t = inject('t')
 const isMobile = inject('isMobile')
+
+// Ширина контейнера нужна, чтобы подобрать ряды: все арты в ряду получают
+// одинаковую высоту, а ширину — пропорционально своей пропорции.
+// Так горизонтальные работы становятся крупнее и ряд целиком заполняет ширину.
+const galleryRef = ref(null)
+const galleryWidth = ref(0)
+let resizeObserver = null
+
+function measureWidth() {
+  const width = galleryRef.value?.clientWidth || 0
+  if (width > 0) galleryWidth.value = width
+}
+
+onMounted(() => {
+  measureWidth()
+  if (typeof ResizeObserver !== 'undefined' && galleryRef.value) {
+    resizeObserver = new ResizeObserver(measureWidth)
+    resizeObserver.observe(galleryRef.value)
+  } else {
+    window.addEventListener('resize', measureWidth, {passive: true})
+  }
+})
+
+onBeforeUnmount(() => {
+  resizeObserver?.disconnect()
+  resizeObserver = null
+  window.removeEventListener('resize', measureWidth)
+})
+
+const layout = computed(() => {
+  const width = galleryWidth.value
+  if (!width) return {gap: 16, rows: []}
+
+  const gap = width < 576 ? 12 : 16
+  const items = props.arts.map((art) => ({
+    art,
+    aspect: art.width && art.height ? art.width / art.height : 1,
+  }))
+  if (!items.length) return {gap, rows: []}
+
+  const maxColumns = width < 576 ? 2 : (items.length > 6 ? 4 : 3)
+  // К какому размеру по высоте стремимся: достаточно крупные, но не огромные ряды
+  const targetHeight = Math.min(380, Math.max(170, width * 0.55))
+
+  const rowHeight = (start, count) => {
+    const sum = items
+      .slice(start, start + count)
+      .reduce((total, item) => total + item.aspect, 0)
+    return (width - gap * (count - 1)) / sum
+  }
+
+  // Подбираем разбиение на ряды динамикой, а не жадно: иначе в конце может
+  // остаться один вертикальный арт, который растянется на всю ширину и станет
+  // огромным (height в разы больше остальных).
+  const costs = new Array(items.length + 1).fill(Infinity)
+  const counts = new Array(items.length + 1).fill(1)
+  costs[0] = 0
+
+  for (let end = 1; end <= items.length; end += 1) {
+    const limit = Math.min(maxColumns, end)
+    for (let count = 1; count <= limit; count += 1) {
+      const start = end - count
+      const height = rowHeight(start, count)
+      const diff = height - targetHeight
+      let cost = diff * diff
+      // Дополнительно сильно штрафуем слишком высокие ряды (одиночный портрет)
+      const tooTall = height - width * 1.15
+      if (tooTall > 0) cost += tooTall * tooTall * 10
+      const total = costs[start] + cost
+      if (total < costs[end]) {
+        costs[end] = total
+        counts[end] = count
+      }
+    }
+  }
+
+  const rows = []
+  let end = items.length
+  while (end > 0) {
+    const count = counts[end]
+    const start = end - count
+    rows.unshift({height: rowHeight(start, count), items: items.slice(start, end)})
+    end = start
+  }
+
+  return {gap, rows}
+})
 </script>
 
 <template>
@@ -32,14 +119,22 @@ const isMobile = inject('isMobile')
     </RouterLink>
   </div>
 
-  <!-- Masonry галерея -->
-  <div class="masonry-gallery">
-    <GalleryItem
-        v-for="art in arts"
-        :key="art.full"
-        :thumb="art.thumb"
-        :full="art.full"
-    />
+  <!-- Галерея рядами равной высоты -->
+  <div ref="galleryRef" class="masonry-gallery" :style="{ '--gallery-gap': `${layout.gap}px` }">
+    <div
+        v-for="(row, rowIndex) in layout.rows"
+        :key="rowIndex"
+        class="gallery-row"
+        :style="{ height: `${row.height}px` }"
+    >
+      <GalleryItem
+          v-for="item in row.items"
+          :key="item.art.full"
+          :thumb="item.art.thumb"
+          :full="item.art.full"
+          :style="{ flexGrow: item.aspect }"
+      />
+    </div>
   </div>
 </template>
 
@@ -80,22 +175,25 @@ const isMobile = inject('isMobile')
   }
 }
 
-/* ═══ Masonry галерея ═══ */
+/* ═══ Галерея рядами ═══ */
 .masonry-gallery {
-  column-count: 2;
-  column-gap: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gallery-gap, 16px);
 }
 
-@media (min-width: 576px) {
-  .masonry-gallery {
-    column-count: 3;
-  }
+.gallery-row {
+  display: flex;
+  align-items: stretch;
+  gap: var(--gallery-gap, 16px);
+  width: 100%;
 }
 
-@media (min-width: 768px) {
-  .masonry-gallery {
-    column-count: 4;
-  }
+.gallery-row :deep(.masonry-item) {
+  flex: 0 0 0;
+  min-width: 0;
+  height: 100%;
+  margin: 0;
 }
 
 @media (max-width: 576px) {

@@ -2,23 +2,23 @@
 // Вынесены из Home.vue, чтобы шаблон и данные не мешали друг другу.
 
 export const artsMobile = [
-    {thumb: 'favorite_arts/thumbs/art1.webp', full: 'favorite_arts/art1.webp'},
-    {thumb: 'favorite_arts/thumbs/art2.webp', full: 'favorite_arts/art2.webp'},
-    {thumb: 'favorite_arts/thumbs/art3.webp', full: 'favorite_arts/art3.webp'},
-    {thumb: 'favorite_arts/thumbs/art4.webp', full: 'favorite_arts/art4.webp'},
-    {thumb: 'favorite_arts/thumbs/art6.webp', full: 'favorite_arts/art6.webp'},
-    {thumb: 'favorite_arts/thumbs/art7.webp', full: 'favorite_arts/art7.webp'}
+    {thumb: 'favorite_arts/thumbs/art1.webp', full: 'favorite_arts/art1.webp', width: 640, height: 929},
+    {thumb: 'favorite_arts/thumbs/art2.webp', full: 'favorite_arts/art2.webp', width: 640, height: 772},
+    {thumb: 'favorite_arts/thumbs/art3.webp', full: 'favorite_arts/art3.webp', width: 640, height: 663},
+    {thumb: 'favorite_arts/thumbs/art4.webp', full: 'favorite_arts/art4.webp', width: 640, height: 394},
+    {thumb: 'favorite_arts/thumbs/art6.webp', full: 'favorite_arts/art6.webp', width: 640, height: 961},
+    {thumb: 'favorite_arts/thumbs/art7.webp', full: 'favorite_arts/art7.webp', width: 640, height: 853}
 ]
 
 export const artsDesktop = [
-    {thumb: 'favorite_arts/thumbs/art1.webp', full: 'favorite_arts/art1.webp'},
-    {thumb: 'favorite_arts/thumbs/art2.webp', full: 'favorite_arts/art2.webp'},
-    {thumb: 'favorite_arts/thumbs/art3.webp', full: 'favorite_arts/art3.webp'},
-    {thumb: 'favorite_arts/thumbs/art4.webp', full: 'favorite_arts/art4.webp'},
-    {thumb: 'favorite_arts/thumbs/art5.webp', full: 'favorite_arts/art5.webp'},
-    {thumb: 'favorite_arts/thumbs/art6.webp', full: 'favorite_arts/art6.webp'},
-    {thumb: 'favorite_arts/thumbs/art8.webp', full: 'favorite_arts/art8.webp'},
-    {thumb: 'favorite_arts/thumbs/art7.webp', full: 'favorite_arts/art7.webp'}
+    {thumb: 'favorite_arts/thumbs/art1.webp', full: 'favorite_arts/art1.webp', width: 640, height: 929},
+    {thumb: 'favorite_arts/thumbs/art2.webp', full: 'favorite_arts/art2.webp', width: 640, height: 772},
+    {thumb: 'favorite_arts/thumbs/art3.webp', full: 'favorite_arts/art3.webp', width: 640, height: 663},
+    {thumb: 'favorite_arts/thumbs/art4.webp', full: 'favorite_arts/art4.webp', width: 640, height: 394},
+    //  {thumb: 'favorite_arts/thumbs/art5.webp', full: 'favorite_arts/art5.webp', width: 640, height: 811},
+    {thumb: 'favorite_arts/thumbs/art6.webp', full: 'favorite_arts/art6.webp', width: 640, height: 961},
+   // {thumb: 'favorite_arts/thumbs/art8.webp', full: 'favorite_arts/art8.webp', width: 640, height: 824},
+      {thumb: 'favorite_arts/thumbs/art7.webp', full: 'favorite_arts/art7.webp', width: 640, height: 853}
 ]
 
 export const support =
