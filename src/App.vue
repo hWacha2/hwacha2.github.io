@@ -1,6 +1,6 @@
 <script setup>
 import {RouterView, useRoute} from 'vue-router'
-import {computed, inject, provide, ref, watch} from 'vue'
+import {computed, inject, onMounted, onUnmounted, provide, ref, watch} from 'vue'
 import Star from './components/StarCanvas.vue'
 import NavigationMenu from './components/NavigationMenu.vue'
 import GalleryModal from './components/GalleryModal.vue'
@@ -27,7 +27,31 @@ const currentMedia = computed(() => viewerItems.value[viewerIndex.value] || null
 const currentImage = computed(() => currentMedia.value?.type === 'image' ? currentMedia.value.src : '')
 const currentVideo = computed(() => currentMedia.value?.type === 'video' ? currentMedia.value : null)
 
+// Чтобы системный жест «назад» на телефоне закрывал модалку, а не уводил
+// со страницы, на время просмотра добавляем свою запись в историю.
+const MODAL_HISTORY_KEY = 'galleryModal'
+let modalHistoryActive = false
+
+const handlePopState = () => {
+  if (!modalHistoryActive || !isModalOpen.value) return
+  if (history.state?.[MODAL_HISTORY_KEY]) return
+  modalHistoryActive = false
+  const modalEl = document.getElementById('galleryModal')
+  const closeBtn = modalEl?.querySelector('[data-bs-dismiss="modal"]')
+  if (modalEl?.classList.contains('show') && closeBtn) {
+    closeBtn.click()
+  } else {
+    closeGalleryModal()
+  }
+}
+
 const closeGalleryModal = () => {
+  // Закрыли крестиком/Escape/кликом по фону — убираем свою запись из истории,
+  // чтобы следующее «назад» сразу работало как обычно.
+  if (modalHistoryActive) {
+    modalHistoryActive = false
+    history.back()
+  }
   isModalOpen.value = false
   setTimeout(() => {
     if (!isModalOpen.value) {
@@ -45,6 +69,7 @@ const showGalleryModal = async () => {
 
   // Bootstrap нужен только здесь, поэтому грузим его отдельным чанком при первом клике
   const {Modal} = await import('bootstrap')
+  if (!isModalOpen.value) return
 
   const onHidden = () => {
     modalEl.removeEventListener('hidden.bs.modal', onHidden)
@@ -56,10 +81,22 @@ const showGalleryModal = async () => {
   modalEl.addEventListener('hidden.bs.modal', onHidden)
 
   setTimeout(() => {
+    if (!isModalOpen.value) return
     Modal.getOrCreateInstance(modalEl).show()
   }, 50)
 }
 const openViewer = async (items, index) => {
+  if (!modalHistoryActive) {
+    // Vue Router держит scrollRestoration = 'manual' и при popstate берёт
+    // позицию прокрутки из history.state. Сохраняем её в текущую запись,
+    // иначе возврат из модалки сбросит страницу наверх.
+    history.replaceState({
+      ...history.state,
+      scroll: {left: window.scrollX, top: window.scrollY}
+    }, '')
+    history.pushState({...history.state, [MODAL_HISTORY_KEY]: true}, '')
+    modalHistoryActive = true
+  }
   viewerItems.value = items
   viewerIndex.value = index
   isModalOpen.value = true
@@ -89,6 +126,9 @@ const stepViewer = (delta) => {
 }
 provide('openGalleryModal', openGalleryModal)
 provide('openVideoModal', openVideoModal)
+
+onMounted(() => window.addEventListener('popstate', handlePopState))
+onUnmounted(() => window.removeEventListener('popstate', handlePopState))
 
 </script>
 
