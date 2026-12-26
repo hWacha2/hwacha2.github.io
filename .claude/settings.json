@@ -1,0 +1,19 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__spannercg__*"
+    ]
+  },
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "spannercg.cmd prompt-hook"
+          }
+        ]
+      }
+    ]
+  }
+}

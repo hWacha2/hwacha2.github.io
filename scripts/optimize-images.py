@@ -9,8 +9,8 @@
   public/   — только готовые .webp, которые отдаются сайтом
 
 Что делает:
-  masters/arts/*.png            -> public/arts/*.webp (2000 px)
-                                -> public/arts/thumbs/*.webp (640 px)
+  masters/favorite_arts/*.png            -> public/favorite_arts/*.webp (2000 px)
+                                -> public/favorite_arts/thumbs/*.webp (640 px)
   masters/commgallery/<cat>/*.png -> public/commgallery/<cat>/*.webp
                                 -> public/commgallery/<cat>/thumbs/*.webp
   masters/commishionsart/*.png  -> public/commishionsart/*.webp
@@ -34,7 +34,7 @@ PUBLIC = ROOT / "public"
 FORCE = "--force" in sys.argv
 
 THUMB_WIDTH = 640
-FULL_WIDTH = 2000
+FULL_WIDTH = 2560
 COVER_WIDTH = 1600
 AVATAR_SIZE = 512
 
@@ -71,8 +71,8 @@ def add_pair(jobs, src: Path, full_dir: Path, thumb_dir: Path):
 def collect_jobs():
     jobs = []
 
-    for src in sorted((MASTERS / "arts").glob("*.png")):
-        add_pair(jobs, src, PUBLIC / "arts", PUBLIC / "arts" / "thumbs")
+    for src in sorted((MASTERS / "favorite_arts").glob("*.png")):
+        add_pair(jobs, src, PUBLIC / "favorite_arts", PUBLIC / "favorite_arts" / "thumbs")
 
     for src in sorted((MASTERS / "commgallery").glob("*/*.png")):
         category = src.parent.name

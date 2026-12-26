@@ -1,6 +1,6 @@
 <script setup>
 import {RouterView, useRoute} from 'vue-router'
-import {inject, provide, ref, watch} from 'vue'
+import {computed, inject, provide, ref, watch} from 'vue'
 import Star from './components/StarCanvas.vue'
 import NavigationMenu from './components/NavigationMenu.vue'
 import GalleryModal from './components/GalleryModal.vue'
@@ -18,18 +18,25 @@ watch([() => route.meta?.title, currentLang], () => {
   document.documentElement.lang = currentLang.value
 }, {immediate: true})
 
-//модалка для любой картинки
-const currentImage = ref('');
+// модалка для картинок и видео (с листанием по коллекции)
+const viewerItems = ref([])
+const viewerIndex = ref(0)
 const isModalOpen = ref(false)
+
+const currentMedia = computed(() => viewerItems.value[viewerIndex.value] || null)
+const currentImage = computed(() => currentMedia.value?.type === 'image' ? currentMedia.value.src : '')
+const currentVideo = computed(() => currentMedia.value?.type === 'video' ? currentMedia.value : null)
+
 const closeGalleryModal = () => {
   isModalOpen.value = false
   setTimeout(() => {
-    if (!isModalOpen.value) currentImage.value = ''
+    if (!isModalOpen.value) {
+      viewerItems.value = []
+      viewerIndex.value = 0
+    }
   }, 300)
 }
-const openGalleryModal = async (imgSrc) => {
-  currentImage.value = imgSrc
-
+const showGalleryModal = async () => {
   const modalEl = document.getElementById('galleryModal')
   if (!modalEl) return
 
@@ -39,19 +46,49 @@ const openGalleryModal = async (imgSrc) => {
   // Bootstrap нужен только здесь, поэтому грузим его отдельным чанком при первом клике
   const {Modal} = await import('bootstrap')
 
-  const restoreFocus = () => {
-    modalEl.removeEventListener('hidden.bs.modal', restoreFocus)
+  const onHidden = () => {
+    modalEl.removeEventListener('hidden.bs.modal', onHidden)
     if (trigger && trigger !== document.body && document.contains(trigger)) {
       trigger.focus()
     }
+    closeGalleryModal()
   }
-  modalEl.addEventListener('hidden.bs.modal', restoreFocus)
+  modalEl.addEventListener('hidden.bs.modal', onHidden)
 
   setTimeout(() => {
     Modal.getOrCreateInstance(modalEl).show()
   }, 50)
 }
+const openViewer = async (items, index) => {
+  viewerItems.value = items
+  viewerIndex.value = index
+  isModalOpen.value = true
+  await showGalleryModal()
+}
+const openGalleryModal = async (imgSrc, images = null) => {
+  const list = Array.isArray(images) && images.length ? images : [imgSrc]
+  const index = Math.max(0, list.indexOf(imgSrc))
+  await openViewer(list.map((src) => ({type: 'image', src})), index)
+}
+const openVideoModal = async (video, videos = null) => {
+  const list = Array.isArray(videos) && videos.length ? videos : [video]
+  let index = list.findIndex((item) => item.src === video.src)
+  if (index < 0) index = 0
+  await openViewer(list.map((item) => ({
+    type: 'video',
+    src: item.src,
+    width: item.width,
+    height: item.height,
+    title: item.title,
+  })), index)
+}
+const stepViewer = (delta) => {
+  const total = viewerItems.value.length
+  if (total < 2) return
+  viewerIndex.value = (viewerIndex.value + delta + total) % total
+}
 provide('openGalleryModal', openGalleryModal)
+provide('openVideoModal', openVideoModal)
 
 </script>
 
@@ -75,6 +112,12 @@ provide('openGalleryModal', openGalleryModal)
     <GalleryModal
         :is-open="isModalOpen"
         :current-image="currentImage"
+        :current-video="currentVideo"
+        :current-index="viewerIndex"
+        :total="viewerItems.length"
+        :items="viewerItems"
+        @prev="stepViewer(-1)"
+        @next="stepViewer(1)"
         @close="closeGalleryModal"
     />
 
@@ -174,33 +217,17 @@ body {
 /* ═══ Стеклянные контейнеры ═══ */
 .contglass {
   color: white;
+  background: linear-gradient(210deg, rgba(25, 30, 40, 1), rgba(20, 25, 35, 1));
   position: relative;
   border-radius: 18px;
   border: 1px solid rgba(255, 255, 255, 0.2);
   overflow: hidden;
   box-shadow: 0 10px 40px rgba(10, 15, 25, 0.5);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+
 }
 
 
-.contglass::after {
-  content: "";
-  position: absolute;
-  inset: 0;
 
-  background: rgba(20, 25, 35, 0.95);
-  z-index: -200;
-}
-
-.contglass::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -201;
-  pointer-events: none;
-  background: linear-gradient(210deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.05));
-}
 
 /* ═══ Стеклянные контейнеры ═══ */
 .contglass.fullsection {

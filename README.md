@@ -42,6 +42,7 @@ npm run preview    # посмотреть собранное
 ```bash
 npm run check:i18n   # ключи ru/en совпадают, мёртвых нет
 npm run images       # пересобрать картинки из masters/ в public/ (Python + Pillow)
+npm run thumbs       # пересобрать превью для public/arts и public/memes в <папка>/thumbs
 ```
 
 ## Структура
@@ -57,8 +58,17 @@ src/
 worker/           Cloudflare Worker: /api/slots, вебхук Telegram
 masters/          исходники изображений (не отдаются в сборку)
 public/           оптимизированные webp, шрифты, favicon
-scripts/          check-i18n, optimize-images, spa-fallback
+scripts/          check-i18n, optimize-images, archive-thumbs, spa-fallback
 ```
+
+## Типографика
+
+Шкала размеров шрифтов и правила её использования: [TYPOGRAPHY.md](TYPOGRAPHY.md).
+
+## Архив и теги
+
+Архив (`/archive`) собирается из `public/arts`, `public/memes` и `public/videos`.
+Дата и теги задаются в имени файла — шаблоны и примеры: [ARCHIVE_FILES.md](ARCHIVE_FILES.md).
 
 ## Деплой
 

@@ -15,6 +15,12 @@ const routes = [
         meta: {title: 'commTitle'}
     },
     {
+        path: '/archive',
+        name: 'Archive',
+        component: () => import('../views/Archive.vue'),
+        meta: {title: 'pageTitleArchive'}
+    },
+    {
         path: '/privacy',
         name: 'Privacy',
         component: () => import('../views/Privacy.vue'),

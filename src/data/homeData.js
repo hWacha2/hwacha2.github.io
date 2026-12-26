@@ -2,23 +2,23 @@
 // Вынесены из Home.vue, чтобы шаблон и данные не мешали друг другу.
 
 export const artsMobile = [
-    {thumb: 'arts/thumbs/art1.webp', full: 'arts/art1.webp'},
-    {thumb: 'arts/thumbs/art2.webp', full: 'arts/art2.webp'},
-    {thumb: 'arts/thumbs/art3.webp', full: 'arts/art3.webp'},
-    {thumb: 'arts/thumbs/art4.webp', full: 'arts/art4.webp'},
-    {thumb: 'arts/thumbs/art6.webp', full: 'arts/art6.webp'},
-    {thumb: 'arts/thumbs/art7.webp', full: 'arts/art7.webp'}
+    {thumb: 'favorite_arts/thumbs/art1.webp', full: 'favorite_arts/art1.webp'},
+    {thumb: 'favorite_arts/thumbs/art2.webp', full: 'favorite_arts/art2.webp'},
+    {thumb: 'favorite_arts/thumbs/art3.webp', full: 'favorite_arts/art3.webp'},
+    {thumb: 'favorite_arts/thumbs/art4.webp', full: 'favorite_arts/art4.webp'},
+    {thumb: 'favorite_arts/thumbs/art6.webp', full: 'favorite_arts/art6.webp'},
+    {thumb: 'favorite_arts/thumbs/art7.webp', full: 'favorite_arts/art7.webp'}
 ]
 
 export const artsDesktop = [
-    {thumb: 'arts/thumbs/art1.webp', full: 'arts/art1.webp'},
-    {thumb: 'arts/thumbs/art2.webp', full: 'arts/art2.webp'},
-    {thumb: 'arts/thumbs/art3.webp', full: 'arts/art3.webp'},
-    {thumb: 'arts/thumbs/art4.webp', full: 'arts/art4.webp'},
-    {thumb: 'arts/thumbs/art5.webp', full: 'arts/art5.webp'},
-    {thumb: 'arts/thumbs/art6.webp', full: 'arts/art6.webp'},
-    {thumb: 'arts/thumbs/art8.webp', full: 'arts/art8.webp'},
-    {thumb: 'arts/thumbs/art7.webp', full: 'arts/art7.webp'}
+    {thumb: 'favorite_arts/thumbs/art1.webp', full: 'favorite_arts/art1.webp'},
+    {thumb: 'favorite_arts/thumbs/art2.webp', full: 'favorite_arts/art2.webp'},
+    {thumb: 'favorite_arts/thumbs/art3.webp', full: 'favorite_arts/art3.webp'},
+    {thumb: 'favorite_arts/thumbs/art4.webp', full: 'favorite_arts/art4.webp'},
+    {thumb: 'favorite_arts/thumbs/art5.webp', full: 'favorite_arts/art5.webp'},
+    {thumb: 'favorite_arts/thumbs/art6.webp', full: 'favorite_arts/art6.webp'},
+    {thumb: 'favorite_arts/thumbs/art8.webp', full: 'favorite_arts/art8.webp'},
+    {thumb: 'favorite_arts/thumbs/art7.webp', full: 'favorite_arts/art7.webp'}
 ]
 
 export const support =
@@ -141,6 +141,20 @@ export const project = [
     },
 ]
 
+export const project_small = [
+    {
+        title: 'RivaSight',
+        img: 'https://github.com/hWacha2/RivaSight/raw/main/screenshots/main.png',
+        link: 'https://github.com/hWacha2/RivaSight',
+        uploaded: '12 Nov 2026',
+        description: {
+            en: 'Free crosshair overlay for Windows rendered through RivaTuner Statistics Server (RTSS).',
+            ru: 'Бесплатный овелей прицела для Windows, показываемый с помощью RivaTuner Statistics Server (RTSS).'
+        }
+    },
+]
+
+
 
 export const mods = [
 
@@ -207,3 +221,33 @@ export const mods = [
         }
     }
 ]
+
+
+export const mods_small = [
+    {
+        title: 'Watermelon',
+        img: 'https://staticdelivery.nexusmods.com/mods/4333/images/thumbnails/8416/8416-1753001294-597023354.png',
+        link: 'https://www.nexusmods.com/eldenring/mods/8416',
+        game: 'Elden Ring',
+        category: 'Miscellaneous',
+        uploaded: '20 Jul 2026',
+        description: {
+            en: 'Replaces the egg in the hands of Rennala with a watermelon',
+            ru: 'Заменяет яйцо в руках Ренналы на арбуз лооол'
+        }
+    },
+    {
+        title: 'Frieren - Female Character Preset',
+        img: 'https://staticdelivery.nexusmods.com/mods/4333/images/thumbnails/5316/5316-1719562446-1270980075.png',
+        link: 'https://www.nexusmods.com/eldenring/mods/5316',
+        game: 'Elden Ring',
+        category: 'Characters',
+        uploaded: '27 Jun 2024',
+        description: {
+            en: 'Sliders settings for Frieren character from anime "Frieren beyond journey\'s end".',
+            ru: 'Настройки ползунков для персонажа Фрирен из аниме «Провожающая в последний путь Фрирен».'
+        }
+    },
+
+]
+

@@ -42,7 +42,7 @@ const handleClick = () => {
   <div class="masonry-item">
     <div
       class="card-glass gallery-item p-1"
-      style="overflow: hidden; cursor: pointer;"
+      style="overflow: hidden;"
       @click="handleClick"
       @keydown.enter.prevent="handleClick"
       @keydown.space.prevent="handleClick"
@@ -146,12 +146,12 @@ const handleClick = () => {
 }
 
 .gallery-item {
-  cursor: pointer;
+  cursor: zoom-in;
 }
 
 @media (hover: hover) {
   .gallery-item:hover .gallery-img {
-    transform: scale(1.03);
+    transform: scale(1.02);
   }
 }
 

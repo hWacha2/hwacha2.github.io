@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "spannercg": {
+      "type": "stdio",
+      "command": "spannercg",
+      "args": [
+        "serve",
+        "--mcp"
+      ]
+    }
+  }
+}

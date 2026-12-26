@@ -84,9 +84,8 @@ onUnmounted(() => {
           tabindex="-1"
       >
         <header class="comm-modal-head">
-          <div>
+          <div class="comm-modal-heading">
             <h2 id="comm-form-title" class="comm-modal-title">{{ t('formTitle') }}</h2>
-            <p class="comm-modal-sub">{{ t('formModalSubtitle') }}</p>
           </div>
           <button type="button" class="comm-modal-close" :aria-label="t('formClose')" @click="emit('close')">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
@@ -130,10 +129,10 @@ onUnmounted(() => {
   align-items: center;
   justify-content: center;
   padding: 24px;
-  background: rgba(4, 8, 14, .72);
+  background: rgba(4, 8, 14, 0.72);
   -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);
-  animation: comm-overlay-in .18s ease-out;
+  animation: comm-overlay-in 0.18s ease-out;
 }
 
 .comm-modal-dialog {
@@ -142,12 +141,12 @@ onUnmounted(() => {
   width: min(720px, 100%);
   max-height: min(90dvh, 940px);
   border-radius: 18px;
-  border: 1px solid rgba(255, 255, 255, .12);
-  background: linear-gradient(200deg, rgba(32, 42, 58, .98), rgba(16, 22, 32, .99));
-  box-shadow: 0 30px 80px rgba(0, 0, 0, .55);
-  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: linear-gradient(210deg, rgba(25, 30, 40, 1), rgba(20, 25, 35, 1));
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
+  color: #e9eef8;
   overflow: hidden;
-  animation: comm-dialog-in .2s ease-out;
+  animation: comm-dialog-in 0.2s ease-out;
 }
 
 .comm-modal-dialog:focus {
@@ -159,20 +158,21 @@ onUnmounted(() => {
   align-items: flex-start;
   justify-content: space-between;
   gap: 1rem;
-  padding: 1.1rem 1.25rem .9rem;
-  border-bottom: 1px solid rgba(255, 255, 255, .08);
+  padding: 1.15rem 1.35rem 1rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.comm-modal-heading {
+  min-width: 0;
 }
 
 .comm-modal-title {
   margin: 0;
-  font-size: 1.15rem;
-  font-weight: 700;
-}
-
-.comm-modal-sub {
-  margin: .15rem 0 0;
-  font-size: .8rem;
-  color: rgba(255, 255, 255, .5);
+  font-size: var(--fs-lg);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: #e9eef8;
 }
 
 .comm-modal-close {
@@ -180,18 +180,31 @@ onUnmounted(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  width: 34px;
+  height: 34px;
   border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, .14);
-  background: rgba(255, 255, 255, .05);
-  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(233, 238, 248, 0.72);
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
 }
 
 @media (hover: hover) {
   .comm-modal-close:hover {
-    border-color: rgba(42, 171, 238, .6);
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.22);
+    color: #fff;
   }
+}
+
+.comm-modal-close:active {
+  transform: scale(0.96);
+}
+
+.comm-modal-close:focus-visible {
+  outline: 2px solid rgba(42, 171, 238, 0.75);
+  outline-offset: 2px;
 }
 
 /* Итог закреплён под шапкой: не уезжает при прокрутке формы */
@@ -199,60 +212,72 @@ onUnmounted(() => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: .35rem 1rem;
   flex-wrap: wrap;
-  padding: .65rem 1.25rem;
-  border-bottom: 1px solid rgba(255, 255, 255, .08);
-  background: rgba(42, 171, 238, .1);
+  gap: 0.35rem 1rem;
+  padding: 0.7rem 1.35rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.025);
 }
 
 .comm-modal-estimate-main {
   display: flex;
   align-items: baseline;
   flex-wrap: wrap;
-  gap: .1rem .5rem;
+  gap: 0.1rem 0.5rem;
   min-width: 0;
 }
 
 .comm-modal-estimate-label {
-  font-size: .72rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: var(--fs-2xs);
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  letter-spacing: .05em;
-  color: rgba(255, 255, 255, .6);
+  color: rgba(233, 238, 248, 0.45);
 }
 
 .comm-modal-estimate-value {
-  font-size: 1.45rem;
-  font-weight: 700;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: var(--fs-xl);
+  font-weight: 600;
   line-height: 1;
-  color: #fff;
+  letter-spacing: -0.02em;
+  color: #ffffff;
 }
 
 .comm-modal-estimate-note {
-  font-size: .72rem;
-  color: rgba(255, 255, 255, .45);
+  font-size: var(--fs-xs);
+  line-height: 1.4;
+  color: rgba(233, 238, 248, 0.4);
 }
 
 .comm-modal-estimate-details {
-  font-size: .76rem;
-  color: rgba(255, 255, 255, .65);
+  font-size: var(--fs-xs);
+  color: rgba(233, 238, 248, 0.55);
 }
 
 .comm-modal-estimate-details summary {
   cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+@media (hover: hover) {
+  .comm-modal-estimate-details summary:hover {
+    color: #e9eef8;
+  }
 }
 
 .comm-modal-estimate-details ul {
-  margin: .35rem 0 0;
+  margin: 0.4rem 0 0;
   padding-left: 1.1rem;
+  line-height: 1.5;
 }
 
 .comm-modal-body {
-  padding: 1.1rem 1.25rem 1.4rem;
+  padding: 1.15rem 1.35rem 1.45rem;
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
-  scrollbar-color: rgba(42, 171, 238, .45) transparent;
+  scrollbar-color: rgba(42, 171, 238, 0.35) transparent;
 }
 
 /* Кастомный скроллбар под цвет акцента (Chrome/Edge/Safari) */
@@ -265,7 +290,7 @@ onUnmounted(() => {
 }
 
 .comm-modal-body::-webkit-scrollbar-thumb {
-  background: rgba(42, 171, 238, .35);
+  background: rgba(42, 171, 238, 0.3);
   border: 3px solid transparent;
   border-radius: 999px;
   background-clip: content-box;
@@ -273,20 +298,30 @@ onUnmounted(() => {
 
 @media (hover: hover) {
   .comm-modal-body::-webkit-scrollbar-thumb:hover {
-    background: rgba(42, 171, 238, .6);
+    background: rgba(42, 171, 238, 0.55);
     border: 3px solid transparent;
     background-clip: content-box;
   }
 }
 
 @keyframes comm-overlay-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 @keyframes comm-dialog-in {
-  from { opacity: 0; transform: translateY(12px) scale(.98); }
-  to { opacity: 1; transform: none; }
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 @media (max-width: 576px) {
@@ -302,11 +337,11 @@ onUnmounted(() => {
   }
 
   .comm-modal-head {
-    padding: .9rem 1rem .75rem;
+    padding: 0.95rem 1rem 0.8rem;
   }
 
   .comm-modal-estimate {
-    padding: .55rem 1rem;
+    padding: 0.6rem 1rem;
   }
 
   .comm-modal-estimate-note {
@@ -314,7 +349,14 @@ onUnmounted(() => {
   }
 
   .comm-modal-body {
-    padding: .9rem 1rem 1.2rem;
+    padding: 0.95rem 1rem 1.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .comm-modal-overlay,
+  .comm-modal-dialog {
+    animation: none;
   }
 }
 </style>

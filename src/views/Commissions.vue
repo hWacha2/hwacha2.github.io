@@ -32,16 +32,6 @@
         <header ref="commHeader" class="comm-header contglass">
 
 
-          <div
-              class="comm-status-badge"
-              :class="slotsBadgeClass"
-              role="status"
-              aria-live="polite"
-          >
-            <span class="status-dot" aria-hidden="true"></span>
-            <span>{{ slotsBadgeText }}</span>
-          </div>
-
           <div class="ava-container">
             <div class="avatar-holder" :class="{ 'is-loaded': avatarLoaded} ">
               <img :src="avatarUrl" :alt="nickName" class="avatar" width="120" height="120" decoding="async"
@@ -50,6 +40,32 @@
           </div>
           <div class="h3 mb-2">{{ nickName }}</div>
           <h1 class="comm-title">{{ t('commTitle') }}</h1>
+
+          <!-- ═══ СТАТУС СЛОТОВ ═══ -->
+          <div
+              class="comm-status-badge"
+              :class="slotsBadgeClass"
+              role="status"
+              aria-live="polite"
+          >
+            <span class="visually-hidden">{{ slotsBadgeText }}</span>
+            <span class="status-dot" aria-hidden="true"></span>
+            <span class="status-label" aria-hidden="true">{{ slotsStatusLabel }}</span>
+            <template v-if="slotsShowMeter">
+              <span class="status-divider" aria-hidden="true"></span>
+              <span class="status-meta" aria-hidden="true">{{ t('commSlotsLabel') }}</span>
+              <span class="status-cells" aria-hidden="true">
+                <span
+                    v-for="n in slotsMeterTotal"
+                    :key="n"
+                    class="status-cell"
+                    :class="{ 'is-booked': n <= slotsData.booked }"
+                ></span>
+              </span>
+              <span class="status-count" aria-hidden="true">{{ slotsData.booked }}/{{ slotsData.total }}</span>
+            </template>
+          </div>
+
           <p class="comm-subtitle">{{ t('commSubtitle') }}</p>
 
           <!-- ═══ НАВИГАЦИЯ ПО СЕКЦИЯМ ═══ -->
@@ -71,7 +87,7 @@
         </header>
 
         <!-- ═══ ОБЕРТКА ДЛЯ ПРОКРУЧИВАЕМОГО КОНТЕНТА ═══ -->
-        <div class="comm-content-wrapper contglass p-3">
+        <div class="comm-content-wrapper contglass">
 
           <!-- ═══ ЦЕНЫ И ФОРМАТЫ (Стиль Jaykart: Категория -> Примеры -> Цена) ═══ -->
           <section id="pricing" class="comm-section">
@@ -240,7 +256,7 @@
             <div class="comm-completed-grid">
               <div v-for="(work, idx) in completedWorks" :key="idx" class="comm-work-card">
                 <div class="comm-work-img-wrapper">
-                  <img :src="work.thumb" :alt="work.client" @click="handleClick(work.full)" style="cursor: pointer;"
+                  <img :src="work.thumb" :alt="work.client" @click="handleClick(work.full)"
                        loading="lazy" decoding="async" width="600" height="600"/>
                 </div>
                 <div class="comm-work-info">
@@ -332,12 +348,27 @@ const slotsBadgeClass = computed(() => slotsLoading.value
         ? 'status-error'
         : slotsData.value.isOpen ? 'status-open' : 'status-closed');
 
-const slotsBadgeText = computed(() => {
+const slotsStatusLabel = computed(() => {
   if (slotsLoading.value) return t('commStatusLoading')
   if (slotsError.value) return t('commStatusError')
-  if (slotsData.value.isOpen) return `${t('commStatusOpen')} (${slotsData.value.booked}/${slotsData.value.total})`
+  if (slotsData.value.isOpen) return t('commStatusOpen')
   return slotsData.value.total === 0 ? t('commStatusClosedNoSlots') : t('commStatusClosedFull')
 });
+
+// Счётчик слотов показываем только когда статус известен и заказы открыты
+const slotsShowMeter = computed(() =>
+    !slotsLoading.value
+    && !slotsError.value
+    && slotsData.value.isOpen
+    && slotsData.value.total > 0
+);
+
+// Больше 6 ячеек в узкой шапке не поместится — дальше остаётся только цифра
+const slotsMeterTotal = computed(() => Math.min(slotsData.value.total, 6));
+
+const slotsBadgeText = computed(() => slotsShowMeter.value
+    ? `${slotsStatusLabel.value} (${slotsData.value.booked}/${slotsData.value.total})`
+    : slotsStatusLabel.value);
 
 // ─── Мобильная плашка, когда шапка ушла из виду ───
 const pageScroller = ref(null)
@@ -642,38 +673,34 @@ const completedWorks = ref([
 }
 
 .comm-status-badge {
+  --status-color: rgba(233, 238, 248, 0.45);
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 6px 16px;
-  border-radius: 20px;
-  font-size: 14px;
-  font-weight: 600;
-  margin-bottom: 16px;
+  gap: 9px;
+  max-width: 100%;
+  margin: 0 0 16px;
+  padding: 7px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.03);
+  color: rgba(233, 238, 248, 0.82);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .comm-status-badge.status-open {
-  background: rgba(79, 174, 78, 0.15);
-  color: #4fae4e;
-  border: 1px solid rgba(79, 174, 78, 0.3);
+  --status-color: #66b86a;
 }
 
 .comm-status-badge.status-closed {
-  background: rgba(224, 49, 49, 0.15);
-  color: #e03131;
-  border: 1px solid rgba(224, 49, 49, 0.3);
-}
-
-.comm-status-badge.status-loading {
-  background: rgba(255, 255, 255, 0.07);
-  color: rgba(255, 255, 255, 0.72);
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  --status-color: #d96b6b;
 }
 
 .comm-status-badge.status-error {
-  background: rgba(245, 158, 11, 0.14);
-  color: #f0b35a;
-  border: 1px solid rgba(245, 158, 11, 0.35);
+  --status-color: #e0a94a;
 }
 
 .comm-status-badge.status-loading .status-dot {
@@ -688,27 +715,66 @@ const completedWorks = ref([
   50% {
     opacity: 1;
     transform: scale(1.15);
-    box-shadow: 0 0 10px currentColor;
   }
 }
 
 .status-dot {
+  width: 6px;
+  height: 6px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: var(--status-color);
+}
+
+.status-divider {
+  width: 1px;
+  height: 14px;
+  flex: 0 0 auto;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.status-meta {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: var(--fs-2xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(233, 238, 248, 0.42);
+}
+
+.status-cells {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.status-cell {
   width: 8px;
   height: 8px;
-  border-radius: 50%;
-  background: currentColor;
-  box-shadow: 0 0 8px currentColor;
+  border-radius: 25%;
+  border: 1px solid rgba(102, 184, 106, 0.75);
+  background: rgba(102, 184, 106, 0.22);
+}
+
+.status-cell.is-booked {
+  border-color: rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.35);
+}
+
+.status-count {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: var(--fs-xs);
+  letter-spacing: 0.02em;
+  color: rgba(233, 238, 248, 0.86);
 }
 
 .comm-title {
-  font-size: 28px;
+  font-size: var(--fs-2xl);
   font-weight: 700;
   margin: 0 0 12px;
   color: #fff;
 }
 
 .comm-subtitle {
-  font-size: 16px;
+  font-size: var(--fs-lead);
   color: rgba(255, 255, 255, 0.7);
   margin-bottom: 24px;
   line-height: 1.5;
@@ -718,7 +784,7 @@ const completedWorks = ref([
 }
 
 .comm-price-update-date {
-  font-size: 12px;
+  font-size: var(--fs-xs);
   color: rgba(255, 255, 255, 0.7);
   margin: 0;
   line-height: 1.5;
@@ -728,14 +794,14 @@ const completedWorks = ref([
 
 .comm-cta-btn {
   padding: 12px 28px;
-  font-size: 16px;
+  font-size: var(--fs-lead);
   font-weight: 600;
 }
 
 .comm-cta-btn--large {
   margin-top: 24px;
   padding: 16px 40px;
-  font-size: 18px;
+  font-size: var(--fs-lg);
 }
 
 
@@ -746,7 +812,7 @@ const completedWorks = ref([
 
 
 .comm-section-title {
-  font-size: 28px;
+  font-size: var(--fs-2xl);
   font-weight: 700;
   margin-bottom: 20px;
   padding-bottom: 10px;
@@ -767,7 +833,7 @@ const completedWorks = ref([
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 16px;
+  font-size: var(--fs-lead);
   font-weight: 600;
   margin: 0 0 16px;
   color: #fff;
@@ -783,7 +849,7 @@ const completedWorks = ref([
 }
 
 .comm-list li {
-  font-size: 14px;
+  font-size: var(--fs-sm);
   color: rgba(255, 255, 255, 0.8);
   padding-left: 20px;
   position: relative;
@@ -802,7 +868,7 @@ const completedWorks = ref([
 
 
 .comm-price-header h3 {
-  font-size: 18px;
+  font-size: var(--fs-lg);
   margin: 0 0 8px;
   color: #229ED9;
 }
@@ -822,14 +888,14 @@ const completedWorks = ref([
 
 
 .comm-category-title {
-  font-size: 28px;
+  font-size: var(--fs-2xl);
   font-weight: 800;
   color: #fff;
   margin: 0 0 8px;
 }
 
 .comm-category-desc {
-  font-size: 14px;
+  font-size: var(--fs-sm);
   color: rgba(255, 255, 255, 0.7);
   margin-bottom: 20px;
   line-height: 1.5;
@@ -842,7 +908,7 @@ const completedWorks = ref([
   display: inline-flex;
   align-items: baseline;
   gap: 8px;
-  font-size: 20px;
+  font-size: var(--fs-lg);
   font-weight: 600;
   color: #fff;
   letter-spacing: 0.3px;
@@ -861,7 +927,7 @@ const completedWorks = ref([
 }
 
 .comm-addons-title {
-  font-size: 12px;
+  font-size: var(--fs-xs);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.12em;
@@ -881,7 +947,7 @@ const completedWorks = ref([
   gap: 10px;
   padding: 7px 0;
   border-bottom: 1px dashed rgba(255, 255, 255, 0.12);
-  font-size: 14px;
+  font-size: var(--fs-sm);
   line-height: 1.4;
 }
 
@@ -925,12 +991,11 @@ const completedWorks = ref([
   display: block;
   width: 100%;
   height: 100%;
-  border-radius: 8px;
+  border-radius: 12px;
   overflow: hidden;
-  cursor: pointer;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  transition: all 0.3s ease;
-  background: #0e1621;
+  cursor: zoom-in;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.03);
 }
 
 .frame {
@@ -946,19 +1011,12 @@ const completedWorks = ref([
   object-fit: cover;
   object-position: center;
   display: block;
-  transition: transform 0.4s ease;
-}
-
-@media (hover: hover) {
-  .thumbnail:hover {
-    border-color: rgba(34, 158, 217, 0.6);
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
-  }
+  transition: transform 0.18s ease;
 }
 
 @media (hover: hover) {
   .thumbnail:hover .frame img {
-    transform: scale(1.05);
+    transform: scale(1.02);
   }
 }
 
@@ -986,7 +1044,7 @@ const completedWorks = ref([
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 18px;
+  font-size: var(--fs-lg);
   font-weight: 600;
   margin: 0 0 16px;
   color: #229ED9;
@@ -1002,7 +1060,7 @@ const completedWorks = ref([
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 15px;
+  font-size: var(--fs-body);
   font-weight: 600;
   color: #fff;
   margin: 0 0 10px;
@@ -1027,7 +1085,7 @@ const completedWorks = ref([
 }
 
 .comm-rules-list li {
-  font-size: 14px;
+  font-size: var(--fs-sm);
   color: rgba(255, 255, 255, 0.85);
   padding-left: 24px;
   position: relative;
@@ -1041,14 +1099,14 @@ const completedWorks = ref([
   top: 0;
   color: #229ED9;
   font-weight: bold;
-  font-size: 20px;
+  font-size: var(--fs-lg);
   line-height: 1.1;
 }
 
 /* ═══ Политика конфиденциальности ═══ */
 .comm-tos-note {
   margin: 20px 0 0;
-  font-size: 14px;
+  font-size: var(--fs-sm);
   line-height: 1.6;
   color: rgba(255, 255, 255, 0.7);
 }
@@ -1070,24 +1128,24 @@ const completedWorks = ref([
 @media (max-width: 480px) {
 
   .comm-section-title {
-    font-size: 24px;
+    font-size: var(--fs-xl);
 
   }
 
   .comm-category-title {
-    font-size: 22px;
+    font-size: var(--fs-lg);
   }
 
   .comm-price-label {
-    font-size: 20px;
+    font-size: var(--fs-lg);
   }
 
   .comm-price-line {
-    font-size: 22px;
+    font-size: var(--fs-lg);
   }
 
   .comm-addon-row {
-    font-size: 13px;
+    font-size: var(--fs-sm);
   }
 }
 
@@ -1095,19 +1153,19 @@ const completedWorks = ref([
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.3s ease;
+  transition: transform 0.18s ease;
 }
 
 @media (hover: hover) {
   .comm-gallery-item:hover img {
-    transform: scale(1.05);
+    transform: scale(1.02);
   }
 }
 
 
 .comm-gallery-overlay span {
   color: #fff;
-  font-size: 14px;
+  font-size: var(--fs-sm);
   font-weight: 600;
 }
 
@@ -1126,14 +1184,23 @@ const completedWorks = ref([
 }
 
 .comm-work-img-wrapper {
-
-  background: #0e1621;
+  background: rgba(255, 255, 255, 0.03);
+  overflow: hidden;
 }
 
 .comm-work-img-wrapper img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  display: block;
+  cursor: zoom-in;
+  transition: transform 0.18s ease;
+}
+
+@media (hover: hover) {
+  .comm-work-img-wrapper:hover img {
+    transform: scale(1.02);
+  }
 }
 
 .comm-work-info {
@@ -1141,14 +1208,14 @@ const completedWorks = ref([
 }
 
 .comm-work-client {
-  font-size: 14px;
+  font-size: var(--fs-sm);
   font-weight: 700;
   color: #229ED9;
   margin-bottom: 6px;
 }
 
 .comm-work-desc {
-  font-size: 13px;
+  font-size: var(--fs-sm);
   color: rgba(255, 255, 255, 0.7);
   line-height: 1.4;
 }
@@ -1162,11 +1229,11 @@ const completedWorks = ref([
 }
 
 .comm-card--do {
-  border-left: 3px solid #4fae4e;
+  //border-left: 3px solid #4fae4e;
 }
 
 .comm-card--dont {
-  border-left: 3px solid #e03131;
+  //border-left: 3px solid #e03131;
 }
 
 
@@ -1191,7 +1258,7 @@ const completedWorks = ref([
 
 .comm-steps li {
   margin-bottom: 12px;
-  font-size: 15px;
+  font-size: var(--fs-body);
 }
 
 .comm-steps li::marker {
@@ -1212,7 +1279,7 @@ const completedWorks = ref([
   max-width: 560px;
   margin: 0 0 4px;
   color: rgba(255, 255, 255, 0.72);
-  font-size: 15px;
+  font-size: var(--fs-body);
   line-height: 1.5;
 }
 
@@ -1247,7 +1314,7 @@ const completedWorks = ref([
   border-radius: 50rem;
   background: linear-gradient(135deg, #2AABEE, #229ED9);
   color: #06121c;
-  font-size: 17px;
+  font-size: var(--fs-lead);
   font-weight: 700;
   box-shadow: 0 5px 10px rgba(42, 171, 238, 0.28);
   transition: all 0.2s ease;
@@ -1266,7 +1333,7 @@ transform: scale(0.98);
 
 .comm-howto-alt {
   padding: 11px 20px;
-  font-size: 14px;
+  font-size: var(--fs-sm);
 }
 
 /* ═══ АДАПТИВНОСТЬ ═══ */
@@ -1276,7 +1343,7 @@ transform: scale(0.98);
   }
 
   .comm-title {
-    font-size: 24px;
+    font-size: var(--fs-xl);
   }
 
 
@@ -1291,7 +1358,7 @@ transform: scale(0.98);
 
   .comm-steps {
     padding-left: 16px;
-    font-size: 14px;
+    font-size: var(--fs-sm);
   }
 }
 
@@ -1348,7 +1415,7 @@ transform: scale(0.98);
   }
 
   .comm-title {
-    font-size: 24px;
+    font-size: var(--fs-xl);
   }
 
 
@@ -1363,7 +1430,7 @@ transform: scale(0.98);
 
   .comm-steps {
     padding-left: 16px;
-    font-size: 14px;
+    font-size: var(--fs-sm);
   }
 }
 
@@ -1438,9 +1505,9 @@ transform: scale(0.98);
   gap: .45rem;
   padding: .45rem 1rem;
   min-width: 0;
-  font-size: .9rem;
+  font-size: var(--fs-sm);
   color: rgba(255, 255, 255, .85);
-  background: rgba(255, 255, 255, .05);
+  background: rgba(225, 225, 255, .05);
   border: 1px solid rgba(255, 255, 255, .12);
   transition: all .2s ease;
 }
@@ -1604,8 +1671,185 @@ transform: scale(0.98);
     min-width: 0;
     padding: 0 10px;
     border-radius: 9999px;
-    font-size: 0.75rem;
+    font-size: var(--fs-xs);
     line-height: 1;
     white-space: nowrap;
+  }
+}
+
+/* ═══ Новый блок «Как заказать» ═══ */
+.comm-content-wrapper {
+  padding: 28px;
+}
+
+.comm-how-to {
+  padding: 20px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(30, 35, 45, 1);
+  text-align: left;
+}
+
+.comm-steps {
+  list-style: none;
+  counter-reset: comm-step;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 660px;
+  margin: 0 0 22px;
+  padding: 0;
+}
+
+.comm-steps li {
+  counter-increment: comm-step;
+  position: relative;
+  margin: 0;
+  padding-left: 2.2rem;
+  font-size: var(--fs-lead);
+  line-height: var(--lh-body);
+  color: rgba(233, 238, 248, 0.78);
+}
+
+.comm-steps li::before {
+  content: counter(comm-step, decimal-leading-zero);
+  position: absolute;
+  left: 0;
+  top: 0.12rem;
+  font-family: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  line-height: var(--lh-body);
+  font-variant-numeric: tabular-nums;
+  color: #229ED9;
+}
+
+.comm-howto-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+}
+
+.comm-closed-note {
+  flex: 0 0 100%;
+  max-width: 60ch;
+  margin: 0;
+  font-size: var(--fs-body);
+  line-height: 1.5;
+  color: rgba(233, 238, 248, 0.62);
+}
+
+.comm-loading-spinner {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  animation: comm-spin 0.8s linear infinite;
+}
+
+.comm-order-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0.7rem 1.25rem;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  background: #2AABEE;
+  box-shadow: none;
+  color: #06121c;
+  font: inherit;
+  font-size: var(--fs-lead);
+  font-weight: 600;
+  line-height: var(--lh-tight);
+  text-decoration: none;
+  cursor: pointer;
+  transition: filter 0.15s ease, transform 0.1s ease, border-color 0.15s ease;
+}
+
+@media (hover: hover) {
+  .comm-order-btn:hover {
+    filter: brightness(0.92);
+  }
+}
+
+.comm-order-btn:active {
+  filter: brightness(0.9);
+  transform: scale(0.96);
+}
+
+.comm-order-btn:focus-visible {
+  outline: 2px solid rgba(42, 171, 238, 0.75);
+  outline-offset: 2px;
+}
+
+.comm-order-btn.is-disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  filter: grayscale(100%);
+  box-shadow: none;
+  transform: none !important;
+}
+
+.comm-howto-alt {
+  min-width: 0;
+  justify-content: center;
+  padding: 0.7rem 1.2rem;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(233, 238, 248, 0.78);
+  font-size: var(--fs-body);
+  font-weight: 500;
+  line-height: var(--lh-tight);
+  text-decoration: none;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+}
+
+@media (hover: hover) {
+  .social-btn.comm-howto-alt:hover,
+  .comm-howto-alt:hover {
+    filter: none;
+    border-color: rgba(42, 171, 238, 0.45);
+    background: rgba(255, 255, 255, 0.07);
+    color: #fff;
+  }
+}
+
+.comm-howto-alt:active {
+  transform: scale(0.96);
+}
+
+.comm-howto-alt:focus-visible {
+  outline: 2px solid rgba(42, 171, 238, 0.75);
+  outline-offset: 2px;
+}
+
+.comm-howto-alt.is-disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  filter: grayscale(100%);
+  pointer-events: none;
+  transform: none !important;
+  text-decoration: none !important;
+}
+
+@media (max-width: 768px) {
+  .comm-content-wrapper {
+    padding: 20px 16px;
+  }
+}
+
+@media (max-width: 576px) {
+  .comm-how-to {
+    padding: 16px;
+  }
+
+  .comm-howto-actions .comm-order-btn,
+  .comm-howto-actions .comm-howto-alt {
+    flex: 1 1 auto;
   }
 }</style>

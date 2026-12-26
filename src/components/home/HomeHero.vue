@@ -163,7 +163,6 @@ onUnmounted(() => {
   mask-image: linear-gradient(to bottom,
   rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 1) 60%,
   rgba(0, 0, 0, 0) 90%, rgba(0, 0, 0, 0) 100%);
-  z-index: -50;
   opacity: 0;
   transition: opacity .6s ease;
    filter:  brightness(0.80) saturate(1.2);
