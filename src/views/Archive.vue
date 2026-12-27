@@ -539,7 +539,7 @@ function itemDescription(item) {
 <style scoped>
 .archive-page {
   margin: 0 auto;
-  padding: 20px 10px;
+  padding: 20px 0px;
   color: #fff;
   font-family: inherit;
 
@@ -756,7 +756,7 @@ function itemDescription(item) {
 
 /* ═══ Сетка работ ═══ */
 .archive-panel {
-  padding: 20px 24px 4px;
+  padding: 20px 24px;
   scroll-margin-top: 56px;
 }
 
@@ -1030,7 +1030,7 @@ function itemDescription(item) {
   }
 
   .archive-tabs {
-    padding-right: 48px;
+    padding-right: 0;
   }
 
   .archive-tabs-scroll {
@@ -1038,7 +1038,7 @@ function itemDescription(item) {
   }
 
   .archive-panel {
-    padding: 16px 16px 0;
+    padding: 16px 16px;
   }
 }
 </style>

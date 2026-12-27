@@ -659,7 +659,7 @@ const completedWorks = ref([
 /* ═══ ОСНОВНОЙ КОНТЕЙНЕР ═══ */
 .commissions-page {
   margin: 0 auto;
-  padding: 20px 10px;
+  padding: 20px 0px;
   color: #fff;
   font-family: inherit;
 }

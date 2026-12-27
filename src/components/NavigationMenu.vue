@@ -22,7 +22,12 @@
 
     <!-- Выпадающая панель (прямоугольник) -->
     <Transition name="menu-dropdown">
-      <div v-if="isOpen" id="nav-menu-panel" class="nav-menu-panel glass-panel">
+      <div
+          v-if="isOpen"
+          id="nav-menu-panel"
+          class="nav-menu-panel glass-panel"
+          :class="{ 'is-mobile': isMobile }"
+      >
         <RouterLink to="/" class="nav-menu-item" @click="closeMenu">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                stroke-linecap="round" stroke-linejoin="round">
@@ -167,33 +172,26 @@ onUnmounted(() => {
 
 /* === МОБИЛЬНАЯ АДАПТАЦИЯ КНОПКИ === */
 .nav-menu-btn.is-mobile {
-  width: 38px; /* Чуть меньше на телефоне */
-  height: 38px;
-
+  width: 46px; /* В размер кнопки «Наверх» */
+  height: 46px;
 }
 
+/* На телефоне меню живёт в левом нижнем углу — как FAB в приложениях.
+   Верх при этом полностью свободен под шапку и sticky-вкладки архива.
+   Размер и отступы совпадают с кнопкой «Наверх» в правом нижнем углу. */
 .nav-menu-container.is-mobile {
-  top: 0.5rem;
-  right: 0.5rem;
-  transition: top 0.28s cubic-bezier(0.4, 0, 0.2, 1), right 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+  top: auto;
+  right: auto;
+  bottom: max(14px, env(safe-area-inset-bottom));
+  left: max(14px, env(safe-area-inset-left));
+  align-items: flex-start;
+  flex-direction: column-reverse;
 }
 
-/* Когда на /commissions видна мобильная плашка, кнопка меню
-   встаёт по её центру и читается как часть плашки */
-body.comm-bar-visible .nav-menu-container.is-mobile {
-  top: 16px;
-  right: 16px;
-}
-
-/* На планшетной ширине кнопка больше (44px) — центрируем так же */
+/* На /commissions верхняя мобильная плашка кнопке меню больше не мешает */
 @media (max-width: 768px) {
-  body.comm-bar-visible .nav-menu-container {
+  body.comm-bar-visible .nav-menu-container:not(.is-mobile) {
     top: 13px;
-  }
-
-  body.comm-bar-visible .nav-menu-container.is-mobile {
-    top: 16px;
-    right: 16px;
   }
 }
 
@@ -219,6 +217,9 @@ body.comm-bar-visible .nav-menu-container.is-mobile {
 /* Адаптация панели для мобильных */
 .nav-menu-panel.is-mobile {
   width: 180px; /* Чуть уже на телефоне */
+  margin-top: 0;
+  margin-bottom: 10px;
+  transform-origin: bottom left;
 }
 
 .nav-menu-panel.is-mobile .nav-menu-item {
@@ -362,5 +363,12 @@ body.comm-bar-visible .nav-menu-container.is-mobile {
   opacity: 0;
   transform: translateY(-10px) scale(0.95);
   transform-origin: top right;
+}
+
+/* На мобильном панель раскрывается вверх из левого нижнего угла */
+.nav-menu-container.is-mobile .menu-dropdown-enter-from,
+.nav-menu-container.is-mobile .menu-dropdown-leave-to {
+  transform: translateY(10px) scale(0.95);
+  transform-origin: bottom left;
 }
 </style>
