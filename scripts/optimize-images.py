@@ -89,6 +89,9 @@ def collect_jobs():
     cover = MASTERS / "cover.jpg"
     if cover.exists():
         jobs.append((cover, PUBLIC / "cover.webp", COVER_WIDTH, COVER_QUALITY))
+    comm_cover = MASTERS / "comm_cover.png"
+    if comm_cover.exists():
+        jobs.append((comm_cover, PUBLIC / "comm_cover.webp", COVER_WIDTH, COVER_QUALITY))
 
     avatar = MASTERS / "ava.jpg"
     if avatar.exists():

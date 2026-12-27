@@ -670,6 +670,48 @@ const completedWorks = ref([
   align-items: center;
   margin-bottom: 20px;
   padding: 32px 20px;
+  isolation: isolate;
+}
+
+/* Верхний баннер шапки: сильно размытая обложка с главной,
+   которая плавно растворяется в фоне карточки */
+.comm-header::before {
+  content: '';
+  position: absolute;
+  top: -40px;
+  left: -40px;
+  right: -40px;
+  height: 270px;
+  background: url('/comm_cover.webp') center 32% / cover no-repeat;
+  filter: blur(18px) brightness(0.6) saturate(1.15);
+  opacity: 0.9;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.8) 50%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.8) 50%, transparent 100%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Плёночный шум поверх баннера — убирает бандинг размытия и добавляет фактуру */
+.comm-header::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 230px;
+  background: url('/noise.svg') 0 0 / 180px 180px repeat;
+  opacity: 0.14;
+  mix-blend-mode: overlay;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.7) 55%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.7) 55%, transparent 100%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Контент шапки всегда выше фоновых слоёв */
+.comm-header > * {
+  position: relative;
+  z-index: 1;
 }
 
 .comm-status-badge {
@@ -1449,7 +1491,7 @@ transform: scale(0.98);
   height: 120px;
   border-radius: 50%;
   object-fit: cover;
-  border: 4px solid rgba(20, 20, 20, 0.9);
+  border: 4px solid rgba(20, 25, 30, 0.9);
   box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6);
 }
 
