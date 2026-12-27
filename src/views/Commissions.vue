@@ -659,7 +659,7 @@ const completedWorks = ref([
 /* ═══ ОСНОВНОЙ КОНТЕЙНЕР ═══ */
 .commissions-page {
   margin: 0 auto;
-  padding: 20px 24px 20px;
+  padding: 20px 10px;
   color: #fff;
   font-family: inherit;
 }
@@ -668,7 +668,7 @@ const completedWorks = ref([
 .comm-header {
   text-align: center;
   align-items: center;
-  margin-bottom: 40px;
+  margin-bottom: 20px;
   padding: 32px 20px;
 }
 

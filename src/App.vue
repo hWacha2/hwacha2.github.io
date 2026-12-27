@@ -4,6 +4,7 @@ import {computed, inject, onMounted, onUnmounted, provide, ref, watch} from 'vue
 import Star from './components/StarCanvas.vue'
 import NavigationMenu from './components/NavigationMenu.vue'
 import GalleryModal from './components/GalleryModal.vue'
+import BackToTop from './components/BackToTop.vue'
 
 //Это для языка
 const currentLang = inject('currentLang')
@@ -161,6 +162,7 @@ onUnmounted(() => window.removeEventListener('popstate', handlePopState))
         @close="closeGalleryModal"
     />
 
+    <BackToTop/>
 
   </div>
 </template>
@@ -257,7 +259,7 @@ body {
 /* ═══ Стеклянные контейнеры ═══ */
 .contglass {
   color: white;
-  background: linear-gradient(210deg, rgba(25, 30, 40, 1), rgba(20, 25, 35, 1));
+  background: linear-gradient(210deg, rgb(25, 30, 40), rgba(20, 25, 35));
   position: relative;
   border-radius: 18px;
   border: 1px solid rgba(255, 255, 255, 0.2);
