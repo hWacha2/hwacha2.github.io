@@ -47,7 +47,7 @@ const props = defineProps({
 }
 .mod-tile {
   background: linear-gradient(180deg, #1d1d21, #1d1d21);
-
+  border-radius: 12px;
   border: 1px solid rgba(255,255,255,0.05);
   transition: transform .15s ease, box-shadow .2s ease;
 }
@@ -81,7 +81,7 @@ const props = defineProps({
 
 <template>
   <div class="col-12 col-md-6 col-lg-4">
-    <div class="mod-tile h-100 d-flex flex-column rounded overflow-hidden">
+    <div class="mod-tile h-100 d-flex flex-column overflow-hidden">
 
       <!-- Картинка -->
       <a :href="link" class="mod-thumb d-block position-relative">

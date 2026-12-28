@@ -176,21 +176,18 @@ onUnmounted(() => {
   height: 46px;
 }
 
-/* На телефоне меню живёт в левом нижнем углу — как FAB в приложениях.
-   Верх при этом полностью свободен под шапку и sticky-вкладки архива.
-   Размер и отступы совпадают с кнопкой «Наверх» в правом нижнем углу. */
+/* На телефоне меню остаётся в привычном правом верхнем углу,
+   с отступами под safe-area; панель раскрывается вниз-влево. */
 .nav-menu-container.is-mobile {
-  top: auto;
-  right: auto;
-  bottom: max(14px, env(safe-area-inset-bottom));
-  left: max(14px, env(safe-area-inset-left));
-  align-items: flex-start;
-  flex-direction: column-reverse;
+  top: max(14px, env(safe-area-inset-top));
+  right: max(14px, env(safe-area-inset-right));
+  align-items: flex-end;
+  flex-direction: column;
 }
 
-/* На /commissions верхняя мобильная плашка кнопке меню больше не мешает */
+/* На /commissions верхняя мобильная плашка кнопке меню не мешает */
 @media (max-width: 768px) {
-  body.comm-bar-visible .nav-menu-container:not(.is-mobile) {
+  body.comm-bar-visible .nav-menu-container {
     top: 13px;
   }
 }
@@ -217,9 +214,7 @@ onUnmounted(() => {
 /* Адаптация панели для мобильных */
 .nav-menu-panel.is-mobile {
   width: 180px; /* Чуть уже на телефоне */
-  margin-top: 0;
-  margin-bottom: 10px;
-  transform-origin: bottom left;
+  transform-origin: top right;
 }
 
 .nav-menu-panel.is-mobile .nav-menu-item {
@@ -365,10 +360,4 @@ onUnmounted(() => {
   transform-origin: top right;
 }
 
-/* На мобильном панель раскрывается вверх из левого нижнего угла */
-.nav-menu-container.is-mobile .menu-dropdown-enter-from,
-.nav-menu-container.is-mobile .menu-dropdown-leave-to {
-  transform: translateY(10px) scale(0.95);
-  transform-origin: bottom left;
-}
 </style>

@@ -22,7 +22,7 @@ defineProps({
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
   background-color: #0d1117;
   border: 1px solid #30363d;
-  border-radius: 6px;
+  border-radius: 12px;
   overflow: hidden;
   transition: border-color .2s ease, box-shadow .2s ease;
 }

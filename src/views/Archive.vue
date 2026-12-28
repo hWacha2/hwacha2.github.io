@@ -28,24 +28,11 @@ function applyHash() {
   active.value = id || archiveTabs[0].id
 }
 
-// Следим, «прилипли» ли вкладки к верху, чтобы включить им плотный фон и тень.
-const tabsSentinel = ref(null)
-const tabsStuck = ref(false)
-let tabsObserver = null
-
 onMounted(() => {
   window.addEventListener('hashchange', applyHash)
-  if (typeof IntersectionObserver !== 'undefined' && tabsSentinel.value) {
-    tabsObserver = new IntersectionObserver(([entry]) => {
-      tabsStuck.value = !entry.isIntersecting && entry.boundingClientRect.top < 0
-    }, {threshold: 0})
-    tabsObserver.observe(tabsSentinel.value)
-  }
 })
 onBeforeUnmount(() => {
   window.removeEventListener('hashchange', applyHash)
-  tabsObserver?.disconnect()
-  tabsObserver = null
 })
 
 const sortMode = ref('newest')
@@ -178,16 +165,8 @@ function selectTab(id) {
     history.pushState(null, '', `${window.location.pathname}${window.location.search}${hash}`)
   }
   nextTick(() => {
-    // Сначала подводим выбранную вкладку в горизонтальной ленте, затем —
-    // если пользователь глубоко в галерее — показываем начало нового раздела.
+    // Подводим выбранную вкладку в горизонтальной ленте.
     document.getElementById(`archive-tab-${id}`)?.scrollIntoView({block: 'nearest', inline: 'nearest'})
-    const panel = document.getElementById(`archive-panel-${id}`)
-    const tabs = document.querySelector('.archive-tabs')
-    const stickyHeight = tabs?.offsetHeight || 0
-    if (panel && panel.getBoundingClientRect().top < stickyHeight) {
-      const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-      panel.scrollIntoView({block: 'start', behavior: reduceMotion ? 'auto' : 'smooth'})
-    }
   })
 }
 
@@ -320,9 +299,8 @@ function itemDescription(item) {
         <span class="archive-ruler" aria-hidden="true"></span>
       </header>
 
-      <div class="contglass archive-shell">
-        <div ref="tabsSentinel" class="archive-tabs-sentinel" aria-hidden="true"></div>
-        <nav class="archive-tabs" :class="{ 'is-stuck': tabsStuck }">
+      <div class="contglass">
+        <nav class="archive-tabs">
           <div class="archive-tabs-scroll" role="tablist" :aria-label="t('archiveTabsLabel')">
             <button
                 v-for="(tab, index) in localizedTabs"
@@ -656,34 +634,9 @@ function itemDescription(item) {
 }
 
 /* ═══ Вкладки ═══ */
-/* .contglass обрезает содержимое по скруглению, а sticky внутри overflow: hidden
-   не работает — поэтому оболочке архива разрешаем выпускать вкладки наружу. */
-.archive-shell {
-  overflow: visible;
-}
-
-.archive-tabs-sentinel {
-  height: 1px;
-  margin-bottom: -1px;
-}
-
 .archive-tabs {
-  position: sticky;
-  top: 0;
-  z-index: 40;
-  /* Справа остаётся место под фиксированную круглую кнопку меню */
-  padding-right: 56px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 17px 17px 0 0;
-  transition: box-shadow 0.18s ease, border-radius 0.18s ease;
-}
-
-/* Когда вкладки прилипли — плотный фон в тон контейнера, чтобы под ними
-   не просвечивали арты, и мягкая тень снизу. */
-.archive-tabs.is-stuck {
-  border-radius: 17px 17px 0 0;
-  background: rgb(25, 30, 40);
-  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.26);
 }
 
 .archive-tabs-scroll {
@@ -706,13 +659,14 @@ function itemDescription(item) {
   align-items: center;
   gap: 8px;
   height: 40px;
-  padding: 0 12px;
+  padding: 0 12px ;
   border: 0;
   border-radius: 8px 8px 0 0;
+
   background: transparent;
   color: rgba(233, 238, 248, 0.62);
   font: inherit;
-  font-size: 0.95rem;
+  font-size: 1rem;
   font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
@@ -725,9 +679,11 @@ function itemDescription(item) {
 
 .archive-tab.is-active {
   color: #e9eef8;
-  background: rgb(33, 38, 49);
+  background: rgba(215, 235, 255, 0.08);
 }
 
+
+/*
 .archive-tab.is-active::after {
   content: '';
   position: absolute;
@@ -738,6 +694,8 @@ function itemDescription(item) {
   background: #229ED9;
   border-radius: 1px;
 }
+
+ */
 
 .archive-count,
 .archive-code {
@@ -757,7 +715,6 @@ function itemDescription(item) {
 /* ═══ Сетка работ ═══ */
 .archive-panel {
   padding: 20px 24px;
-  scroll-margin-top: 56px;
 }
 
 .archive-toolbar {
@@ -1027,10 +984,6 @@ function itemDescription(item) {
 
   .archive-stat-value {
     font-size: 1.5rem;
-  }
-
-  .archive-tabs {
-    padding-right: 0;
   }
 
   .archive-tabs-scroll {

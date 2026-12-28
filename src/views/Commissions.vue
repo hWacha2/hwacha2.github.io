@@ -1271,11 +1271,11 @@ const completedWorks = ref([
 }
 
 .comm-card--do {
-  //border-left: 3px solid #4fae4e;
+  /* border-left: 3px solid #4fae4e; */
 }
 
 .comm-card--dont {
-  //border-left: 3px solid #e03131;
+  /* border-left: 3px solid #e03131; */
 }
 
 

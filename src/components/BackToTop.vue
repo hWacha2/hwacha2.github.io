@@ -102,7 +102,7 @@ onBeforeUnmount(() => {
 <style scoped>
 .back-to-top {
   position: fixed;
-  right: max(20px, env(safe-area-inset-right));
+  left: max(20px, env(safe-area-inset-left));
   bottom: max(20px, env(safe-area-inset-bottom));
   z-index: 900;
   display: grid;
@@ -163,7 +163,7 @@ onBeforeUnmount(() => {
 
 @media (max-width: 576px) {
   .back-to-top {
-    right: max(14px, env(safe-area-inset-right));
+    left: max(14px, env(safe-area-inset-left));
     bottom: max(14px, env(safe-area-inset-bottom));
     width: 46px;
     height: 46px;
